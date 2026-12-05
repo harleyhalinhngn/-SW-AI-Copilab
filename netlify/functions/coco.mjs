@@ -20,7 +20,9 @@ const MODELS = [
   { name: "gemini-3.5-flash-lite", timeoutMs: 5500 },
   { name: "gemini-3.8-flash", timeoutMs: 4000 },
 ];
-const MAX_OUTPUT_TOKENS = 600;   // keeps replies short (and the free quota alive)
+// Gemini counts its hidden "thinking" in this limit too, so it must be well above the
+// answer length (live test: 600 cut answers off mid-sentence). The prompt keeps answers short.
+const MAX_OUTPUT_TOKENS = 2048;
 const MAX_MESSAGES = 10;         // only the last 10 chat messages are sent
 const MAX_CHARS = 2000;          // per message
 const MAX_NOTES = 4000;          // the student's notes, as plain text
@@ -95,6 +97,8 @@ async function callGemini({ name: model, timeoutMs }, system, contents, key) {
       console.error("Gemini", model, res.status, data && data.error && data.error.message);
       return { ok: false, status: res.status };
     }
+    const finish = data.candidates && data.candidates[0] && data.candidates[0].finishReason;
+    if (finish && finish !== "STOP") console.warn("Gemini", model, "finishReason", finish);
     const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
     return text ? { ok: true, text } : { ok: false, status: 502 };
