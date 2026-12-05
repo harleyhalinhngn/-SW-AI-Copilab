@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!--
+  Copilab notebook (build step 1: layout + real sample experiment, no AI yet).
+  Files read by this page: data/cdc_protocol.txt, data/bu_ct_values.csv (see notebook.js).
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notebook - Copilab</title>
+    <meta name="description" content="Copilab lab notebook with Coco: a SARS-CoV-2 RT-qPCR sample experiment using the CDC protocol and real Boston University Ct data.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- copilab.css gives the colors (mint / lavender / indigo / ink); notebook.css does the layout -->
+    <link rel="stylesheet" href="copilab.css">
+    <link rel="stylesheet" href="notebook.css">
+</head>
+<body class="nb-app">
+
+    <!-- 1. icon bar -->
+    <nav class="iconbar" aria-label="Main">
+        <a class="ib-logo" href="index.html" title="Back to Copilab home"><img src="img/logo.png" alt="Copilab" onerror="this.replaceWith(document.createTextNode('C'))"></a>
+        <button class="ib-btn on" data-go="notes" title="Notebooks" aria-label="Notebooks">
+            <svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18" /></svg>
+        </button>
+        <button class="ib-btn" data-go="linked" title="Files" aria-label="Files">
+            <svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" /></svg>
+        </button>
+        <button class="ib-btn" data-go="data" title="Data" aria-label="Data">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+        </button>
+        <span class="ib-space"></span>
+        <a class="ib-btn" href="demo.html" title="Try the guided Coco demo" aria-label="Guided demo">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        </a>
+    </nav>
+
+    <!-- 2. sidebar: experiments + files -->
+    <aside class="sidebar" aria-label="Experiments and files">
+        <p class="sb-title">Biochem Lab 2 &middot; Fall 2026</p>
+        <ul class="sb-exps">
+            <li class="off" title="Not part of this demo">Exp 3 &middot; Bradford assay</li>
+            <li class="on">Exp 4 &middot; SARS-CoV-2 RT-qPCR</li>
+            <li class="off" title="Not part of this demo">Exp 5 &middot; SDS-PAGE</li>
+        </ul>
+        <p class="sb-title">Files in Exp 4</p>
+        <ul class="sb-files" id="sb-files"><!-- filled by notebook.js --></ul>
+        <button class="sb-upload" type="button" disabled title="Coming soon">Upload file <small>(coming soon)</small></button>
+    </aside>
+
+    <!-- 3. notebook entry -->
+    <main class="entry">
+        <div class="tabs" role="tablist">
+            <button role="tab" class="tab on" data-tab="notes">Notes</button>
+            <button role="tab" class="tab" data-tab="linked">Linked files</button>
+            <button role="tab" class="tab" data-tab="data">Data</button>
+            <button role="tab" class="tab" data-tab="history">History</button>
+            <span class="saved-state" id="saved-state">Saved</span>
+        </div>
+
+        <!-- NOTES -->
+        <section class="pane on" id="pane-notes" role="tabpanel">
+            <div class="toolbar" id="toolbar">
+                <button type="button" data-cmd="h" title="Heading">H</button>
+                <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+                <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+                <button type="button" data-cmd="table">Table</button>
+                <button type="button" data-cmd="code">Code block</button>
+                <span class="tb-wrap">
+                    <button type="button" data-cmd="link" aria-haspopup="true">@ Link file</button>
+                    <span class="tb-menu" id="link-menu" hidden></span>
+                </span>
+                <button type="button" class="tb-coco" data-cmd="coco">Ask Coco</button>
+            </div>
+
+            <article class="doc">
+                <h1 class="doc-title">4. SARS-CoV-2 RT-qPCR</h1>
+                <p class="doc-meta">Sat, Dec 5, 2026 &middot; Owner: Harley &middot; Status: in progress</p>
+
+                <!-- the editable part; saved in this browser (localStorage) -->
+                <div class="doc-body" id="doc-body" contenteditable="true" spellcheck="true">
+                    <details open>
+                        <summary>Part 1: Background</summary>
+                        <p><b>Purpose:</b> practice reading real RT-qPCR results for SARS-CoV-2 (the virus behind COVID-19). The method comes from the CDC protocol; the Ct values are real, anonymized results from Boston University's campus screening.</p>
+                        <p><b>How the test works:</b> the machine copies the virus RNA again and again (one copy round = one <i>cycle</i>). <b>Ct</b> is the cycle where the signal first crosses the threshold line. A lower Ct means more virus in the sample.</p>
+                        <p><b>Targets:</b> N1 and N2 (two pieces of the virus genome) and RP (RNase P, a human gene that checks the swab took enough cells).
+                            <span class="fchip" contenteditable="false" data-file="protocol" data-find="Interpreting Test Results">cdc_protocol.pdf &middot; Interpreting Test Results</span>
+                        </p>
+                        <ul class="tasks">
+                            <li><label contenteditable="false"><input type="checkbox" checked> </label>Read the CDC protocol</li>
+                            <li><label contenteditable="false"><input type="checkbox" checked> </label>Load the BU Ct data</li>
+                            <li><label contenteditable="false"><input type="checkbox"> </label>Decide how to call a sample positive</li>
+                            <li><label contenteditable="false"><input type="checkbox"> </label>Compare Ct values: people with vs without symptoms</li>
+                            <li><label contenteditable="false"><input type="checkbox"> </label>Write a results summary</li>
+                        </ul>
+                        <p>Protocol: <span class="fchip" contenteditable="false" data-file="protocol">cdc_protocol.pdf</span> &nbsp; Data: <span class="fchip" contenteditable="false" data-file="data">bu_ct_values.csv</span></p>
+                    </details>
+
+                    <details open>
+                        <summary>Part 2: Questions</summary>
+                        <ul>
+                            <li>The CDC protocol and the BU program may use different rules for "positive". What is the difference?</li>
+                            <li>Do people with symptoms have lower Ct values (more virus) than people without symptoms?</li>
+                        </ul>
+                    </details>
+
+                    <details open>
+                        <summary>Part 3: Results</summary>
+                        <p class="empty-note">Nothing here yet. Ask Coco to help with the analysis; its suggestions will appear here for you to accept or reject.</p>
+                    </details>
+                </div>
+                <p class="credits doc-credits" id="doc-credits"></p>
+            </article>
+        </section>
+
+        <!-- LINKED FILES -->
+        <section class="pane" id="pane-linked" role="tabpanel">
+            <h2 class="pane-h">Linked files</h2>
+            <div class="lf-list" id="lf-list"><!-- filled by notebook.js --></div>
+            <div class="credits" id="credits"><!-- filled by notebook.js --></div>
+        </section>
+
+        <!-- DATA / FILE VIEWER -->
+        <section class="pane" id="pane-data" role="tabpanel">
+            <div id="viewer"><p class="muted">Loading&hellip;</p></div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="pane" id="pane-history" role="tabpanel">
+            <h2 class="pane-h">History</h2>
+            <ul class="hist" id="hist"></ul>
+            <button type="button" class="btn-ghost" id="reset-entry">Reset this entry to the original</button>
+        </section>
+    </main>
+
+    <!-- 4. Coco panel -->
+    <aside class="coco-panel" aria-label="Coco assistant">
+        <div class="cp-head">
+            <img class="cp-avatar" src="img/coco-avatar.png" alt="" onerror="this.style.visibility='hidden'">
+            <div>
+                <b>Coco</b>
+                <span>Reads the 2 files in Exp 4 &middot; edits this entry only with your OK</span>
+            </div>
+        </div>
+        <div class="cp-log" id="cp-log" aria-live="polite"></div>
+        <div class="cp-chips" id="cp-chips"></div>
+        <form class="cp-form" id="cp-form" autocomplete="off">
+            <label for="cp-q" class="cp-label">Ask Coco about this experiment</label>
+            <div class="cp-row">
+                <input id="cp-q" type="text" placeholder="e.g. What does ND mean in the data?">
+                <button type="submit">Send</button>
+            </div>
+        </form>
+    </aside>
+
+    <script src="data/sample-files.js"></script>
+    <script src="notebook.js"></script>
+</body>
+</html>
