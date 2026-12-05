@@ -309,3 +309,5 @@ body.nb-app::after { display: none; }
     .doc, #pane-linked, #pane-data, #pane-history { padding-left: 16px; padding-right: 16px; }
 }
 .msg.coco code { background: var(--mint-50); padding: 0 4px; border-radius: 4px; font-size: 13px; }
+.msg-src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.msg-src .fchip { border: 0; font-size: 12px; white-space: normal; text-align: left; }

@@ -134,12 +134,26 @@
         });
     }
 
+    /* where is a section in the protocol? Prefer a line that is just the heading
+       (the table of contents line has dots and a page number), else the first match */
+    function findHeading(text, find) {
+        var low = text.toLowerCase(), f = find.toLowerCase().trim(), pos = 0, first = -1;
+        if (!f) return -1;
+        while ((pos = low.indexOf(f, pos)) >= 0) {
+            if (first < 0) first = pos;
+            var ls = low.lastIndexOf("\n", pos) + 1, le = low.indexOf("\n", pos);
+            if (low.slice(ls, le < 0 ? undefined : le).trim() === f) return pos;
+            pos += f.length;
+        }
+        return first;
+    }
+
     function renderProtocol(text, find) {
         var f = FILES.protocol;
         var body = esc(text);
-        if (find) {
-            var needle = esc(find);
-            body = body.replace(needle, '<mark id="find-hit">' + needle + "</mark>");
+        var at = find ? findHeading(text, find) : -1;
+        if (at >= 0) {
+            body = esc(text.slice(0, at)) + '<mark id="find-hit">' + esc(text.substr(at, find.length)) + "</mark>" + esc(text.slice(at + find.length));
         }
         $("viewer").innerHTML =
             '<div class="v-head"><h2>' + esc(f.name) + '</h2><a class="btn-ghost" href="' + f.original + '" target="_blank" rel="noopener">Open original PDF</a></div>' +
@@ -343,6 +357,27 @@
         else d.textContent = text;     /* user text is never inserted as HTML */
         log.appendChild(d);
         log.scrollTop = log.scrollHeight;
+        return d;
+    }
+    /* "where this came from" chips under a Coco answer; a click opens the file there */
+    function addSources(msgEl, sources) {
+        if (!Array.isArray(sources) || !sources.length) return;
+        var row = document.createElement("div");
+        row.className = "msg-src";
+        sources.forEach(function (s) {
+            if (!s || !FILES[s.file]) return;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "fchip";
+            b.dataset.file = s.file;
+            if (s.section) b.dataset.find = s.section;
+            b.textContent = FILES[s.file].name + (s.section ? " · " + s.section : "");
+            row.appendChild(b);
+        });
+        if (row.children.length) msgEl.appendChild(row);
+    }
+    function notesText() {
+        return (docBody.innerText || docBody.textContent || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000);
     }
     /* ---- talking to the Coco function (/api/coco) ---- */
     var chat = [];            /* {role: "user" | "coco", text} sent to the function */
@@ -387,14 +422,14 @@
         fetch("/api/coco", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: chat }),
+            body: JSON.stringify({ messages: chat, notes: notesText() }),
             signal: ctrl.signal
         }).then(function (r) {
             return r.json().catch(function () { return {}; });
         }).then(function (data) {
             dots.remove();
             if (data && data.type === "message" && data.text) {
-                addMsg("coco", data.text);
+                addSources(addMsg("coco", data.text), data.sources);
                 chat.push({ role: "coco", text: data.text });
             } else {
                 throw new Error("no answer");
@@ -410,7 +445,42 @@
         });
     }
 
-    addMsg("coco", "Hi, I'm Coco! This experiment has 2 files: the CDC RT-PCR protocol and the Boston University Ct values. Ask me anything about RT-qPCR.");
+    /* ---- Coco speaks first ---- */
+    var OPENING_KEY = "copilab.exp4.opening.v1";
+    var FALLBACK_HELLO = "Hi, I'm Coco! This experiment has 2 files: the CDC RT-PCR protocol and the Boston University Ct values. Ask me anything about RT-qPCR.";
+    function showOpening(o) {
+        addSources(addMsg("coco", o.text), o.sources);
+        chat.push({ role: "coco", text: o.text });
+    }
+    function speakFirst() {
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(OPENING_KEY)); } catch (e) { }
+        if (cached && cached.text) { showOpening(cached); return; }
+        if (location.protocol === "file:") { addMsg("coco", FALLBACK_HELLO); return; }
+
+        setBusy(true);
+        var dots = typingRow();
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, COCO_TIMEOUT);
+        fetch("/api/coco", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ start: true, messages: [], notes: notesText() }),
+            signal: ctrl.signal
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            if (!(data && data.type === "message" && data.text)) throw new Error("no answer");
+            var o = { text: data.text, sources: data.sources || [] };
+            try { localStorage.setItem(OPENING_KEY, JSON.stringify(o)); } catch (e) { }
+            dots.remove();
+            showOpening(o);
+        }).catch(function () {
+            if (dots.parentNode) dots.remove();
+            addMsg("coco", FALLBACK_HELLO);   /* not cached, so the next visit tries again */
+        }).then(function () {
+            clearTimeout(timer);
+            setBusy(false);
+        });
+    }
     DEMO_QUESTIONS.forEach(function (q) {
         var b = document.createElement("button");
         b.type = "button";
@@ -427,6 +497,7 @@
     });
 
     /* ---------- start ---------- */
+    speakFirst();
     renderFileLists();
     openFile("data");     /* pre-load the data so the Data tab is ready... */
     showTab("notes");     /* ...but open on the Notes tab */
