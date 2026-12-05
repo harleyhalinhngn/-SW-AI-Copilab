@@ -10,9 +10,11 @@ import { SYSTEM_PROMPT } from "./coco-prompt.mjs";
 
 // Change the model here. If the first one fails (busy, quota, removed), the next one is tried.
 // Each model gets its own time limit; together they stay under Netlify's 10 s limit.
+// Live test (Dec 5): 3.8 Flash took over 6 s every time, Flash-Lite answered in 2-4 s.
+// So Flash-Lite goes first, and 3.8 Flash is only the backup.
 const MODELS = [
-  { name: "gemini-3.8-flash", timeoutMs: 6000 },
-  { name: "gemini-3.5-flash-lite", timeoutMs: 3500 },
+  { name: "gemini-3.5-flash-lite", timeoutMs: 5500 },
+  { name: "gemini-3.8-flash", timeoutMs: 4000 },
 ];
 const MAX_OUTPUT_TOKENS = 600;   // keeps replies short (and the free quota alive)
 const MAX_MESSAGES = 10;         // only the last 10 chat messages are sent
