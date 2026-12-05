@@ -2,7 +2,7 @@
   Copilab notebook page (build step 1).
   - Loads the 2 real sample files from data/ and shows them.
   - Tabs, file viewer, clickable file chips, editable notes saved in this browser.
-  - Coco is NOT connected yet (that is step 2). The panel only says so.
+  - Coco panel sends questions to /api/coco (Netlify Function -> Gemini). Step 2: plain text only.
   Nothing here invents data: every number shown is counted from data/bu_ct_values.csv.
 */
 (function () {
@@ -318,7 +318,7 @@
         if (!e.target.closest(".tb-wrap")) linkMenu.hidden = true;
     });
 
-    /* ---------- Coco panel (not connected yet: step 2) ---------- */
+    /* ---------- Coco panel (step 2: plain text answers from /api/coco) ---------- */
     var DEMO_QUESTIONS = [
         "How do I decide if a sample is positive?",
         "Compare Ct values between symptomatic and asymptomatic people and plot them.",
@@ -332,15 +332,78 @@
         log.appendChild(d);
         log.scrollTop = log.scrollHeight;
     }
-    function notConnected() {
-        addMsg("note", "Coco is not connected yet. Live answers come in the next build step.");
+    /* ---- talking to the Coco function (/api/coco) ---- */
+    var chat = [];            /* {role: "user" | "coco", text} sent to the function */
+    var busy = false;
+    var COCO_TIMEOUT = 15000; /* ms */
+
+    function typingRow() {
+        var d = document.createElement("div");
+        d.className = "msg coco typing";
+        d.setAttribute("aria-label", "Coco is typing");
+        d.innerHTML = "<span></span><span></span><span></span>";
+        log.appendChild(d);
+        log.scrollTop = log.scrollHeight;
+        return d;
     }
-    addMsg("coco", "Hi, I'm Coco! I can see 2 files in this experiment: the CDC RT-PCR protocol and the Boston University Ct values. I'll be able to answer questions about them soon.");
+    function setBusy(v) {
+        busy = v;
+        $("cp-q").disabled = v;
+        document.querySelectorAll("#cp-chips button, #cp-form button").forEach(function (b) { b.disabled = v; });
+    }
+
+    function ask(q) {
+        if (busy || !q) return;
+        addMsg("me", q);
+        chat.push({ role: "user", text: q });
+        setBusy(true);
+        var dots = typingRow();
+
+        if (location.protocol === "file:") {
+            /* opened by double-click: there is no server, so no Coco */
+            setTimeout(function () {
+                dots.remove();
+                addMsg("note", "Coco only answers on the website (or with netlify dev). The rest of the notebook works here.");
+                chat.pop();
+                setBusy(false);
+            }, 500);
+            return;
+        }
+
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, COCO_TIMEOUT);
+        fetch("/api/coco", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: chat }),
+            signal: ctrl.signal
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; });
+        }).then(function (data) {
+            dots.remove();
+            if (data && data.type === "message" && data.text) {
+                addMsg("coco", data.text);
+                chat.push({ role: "coco", text: data.text });
+            } else {
+                throw new Error("no answer");
+            }
+        }).catch(function () {
+            if (dots.parentNode) dots.remove();
+            chat.pop();   /* forget the question so a retry starts clean */
+            addMsg("note", "Coco is resting right now. Please try again in a moment.");
+        }).then(function () {
+            clearTimeout(timer);
+            setBusy(false);
+            $("cp-q").focus();
+        });
+    }
+
+    addMsg("coco", "Hi, I'm Coco! This experiment has 2 files: the CDC RT-PCR protocol and the Boston University Ct values. Ask me anything about RT-qPCR.");
     DEMO_QUESTIONS.forEach(function (q) {
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = q;
-        b.addEventListener("click", function () { addMsg("me", q); notConnected(); });
+        b.addEventListener("click", function () { ask(q); });
         $("cp-chips").appendChild(b);
     });
     $("cp-form").addEventListener("submit", function (e) {
@@ -348,8 +411,7 @@
         var q = $("cp-q").value.trim();
         if (!q) return;
         $("cp-q").value = "";
-        addMsg("me", q);
-        notConnected();
+        ask(q);
     });
 
     /* ---------- start ---------- */
