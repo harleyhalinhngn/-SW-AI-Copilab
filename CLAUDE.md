@@ -88,12 +88,45 @@ notebook.html  ──fetch──▶  Netlify Function /api/coco  ──▶  Gemi
   context from the page, adds the system prompt and tool definitions, calls Gemini,
   and returns one of the response types below.
 
-### Sample experiment (preloaded)
+### Sample experiment (preloaded, REAL public files)
 Visitors have no files, so the notebook opens with a sample experiment already loaded:
-**Exp 4 · COVID-19 RT-qPCR** (same story as `demo.js`): a short protocol text
-(9 steps; step 7 = controls, Ct < 40 = positive), `ct_values_run1.csv` (negative control
-Ct 36 = invalid run), `ct_values_run2.csv` (PC 27.9, NTC none, S1 24.1, S2 none,
-S3 31.8, S4 38.5, S5 none, S6 33.0). Store these as files in the repo.
+**Exp 4 · SARS-CoV-2 RT-qPCR**. Use only these two real files (Harley downloads them
+and puts them in `data/`). Do NOT invent protocol steps or data values.
+
+1. **Protocol**: CDC "Real-Time RT-PCR Panel for Detection 2019-Novel Coronavirus:
+   Instructions for Use" (Jan 2020, 12 pages, public domain).
+   Source: https://stacks.cdc.gov/view/cdc/84526
+   - Extract the PDF text once (at build time or by hand) into `data/cdc_protocol.txt`,
+     so Coco can read it without parsing the PDF on every request.
+   - Keep the PDF too, so the "Linked files" tab can open the original.
+   - Key content: targets N1, N2, N3 + RNase P (RP); controls PTC (nCoVPC), NTC, HSC;
+     interpretation rules (valid run, positive, negative, inconclusive, invalid);
+     cycling conditions.
+2. **Data**: Boston University screening Ct values (figshare, "Data for Comparison of
+   anterior nares CT values in asymptomatic and symptomatic individuals…", 2022).
+   Source: https://figshare.com/articles/dataset/20134124
+   - Real, anonymized data from positive tests (Aug 2020 – Mar 2021), N1 and N2 Ct values.
+   - First, look at the columns and tell Harley what they are. Keep only the columns the
+     demo needs (Ct values + symptom group, maybe age group) in `data/bu_ct_values.csv`.
+     Drop other demographic columns.
+   - BU's positive rule: Ct < 40 for at least one target (N1 or N2). CDC requires all targets.
+     Coco should notice and explain this difference.
+   - Check the license shown on figshare; add a visible credit line on the site
+     ("Data: Klapperich et al., Boston University, figshare 2022" + link).
+   - The data has only positive samples (no controls or plate runs). Don't pretend otherwise.
+
+The old pre-written story in `demo.js` (contaminated run 1, S1–S6, S4 = 38.5) is fictional:
+keep it only on `demo.html`, not in the notebook.
+
+### Demo questions (the 3 suggestion buttons; test these the most)
+1. "How do I decide if a sample is positive?" → answer from the CDC protocol,
+   point out the CDC vs BU rule difference, cite the protocol section.
+2. "Compare Ct values between symptomatic and asymptomatic people and plot them."
+   → `propose_code` (Python, pandas + matplotlib box plot) → Approve → runs on the real CSV.
+   The paper reports this comparison, so results can be sanity-checked.
+3. "Add a results summary to my notebook." → `suggest_notebook_edit` → Accept / Reject.
+Pre-write good answers for these 3 as the fallback (replacing the `demo.js` ones for the notebook).
+
 Uploading your own CSV is a nice extra, lower priority.
 
 ### Context sent with every request
@@ -106,7 +139,8 @@ Uploading your own CSV is a nice extra, lower priority.
 ### Coco speaks first
 When the notebook opens, the page asks Coco for an opening message (a special
 "start" request). Coco summarizes what it sees in the files, points out anything
-important (run 1 is invalid), and offers 3 suggestion buttons. Cache this opening
+important (e.g. the data has only positive samples; BU's positive rule differs from CDC's),
+and offers the 3 demo questions as suggestion buttons. Cache this opening
 in localStorage so it's not regenerated on every visit.
 
 ### Tools (Gemini function calling)
