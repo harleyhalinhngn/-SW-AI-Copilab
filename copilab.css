@@ -1,0 +1,1266 @@
+/*
+  Copilab additions on top of the Celadon template.
+  Loaded AFTER templatemo-633-celadon-style.css, so rules here win on ties.
+
+  =====================================================================
+  HOW TO CHANGE THE PALETTE
+  Edit ONLY the 7 base colors in "0. BASE COLORS" below.
+  Every light/dark shade, gradient, glow and shadow on the page is
+  mixed from them automatically (CSS color-mix), so the whole page
+  follows when you change one hex.
+  Tip: tweak them live in Chrome (F12 > Elements > :root), then copy back.
+  =====================================================================
+*/
+
+/* =============================================================
+   0. BASE COLORS  (edit these)
+   ============================================================= */
+:root {
+    --mint: #99DED6;      /* main color: buttons, fills, the whole page tint */
+    --lavender: #B084E0;  /* 2nd accent: Code Generator panel, dots, Coco's avatar ring */
+    --indigo: #4A4492;    /* strong accent: Protein panel, chart line */
+    --pink: #FB80C0;      /* "problem" signals only */
+    --ink: #1F1B4D;       /* main text */
+    --ink-2: #5A5788;     /* muted text */
+    --deep: #0E4F4A;      /* deep teal, only used to make DARK mints */
+    --brand: #0DA08F;     /* vivid mint for the big "Copilab" title (same hue as --mint, readable on light bg) */
+}
+
+/* =============================================================
+   1. GENERATED SHADES  (usually no need to touch)
+   ============================================================= */
+:root {
+    /* mint ramp: light steps = mint + white, dark steps = mint + deep teal */
+    --mint-50: color-mix(in srgb, var(--mint) 12%, white);
+    --mint-100: color-mix(in srgb, var(--mint) 25%, white);
+    --mint-200: color-mix(in srgb, var(--mint) 45%, white);
+    --mint-300: color-mix(in srgb, var(--mint) 70%, white);
+    --mint-600: color-mix(in srgb, var(--mint) 50%, var(--deep));
+    --mint-700: color-mix(in srgb, var(--mint) 20%, var(--deep));   /* small accent text */
+
+    --lavender-200: color-mix(in srgb, var(--lavender) 40%, white);
+    --pink-100: color-mix(in srgb, var(--pink) 28%, white);
+
+    /* template tokens, mapped onto the palette */
+    --canvas: var(--mint-50);
+    --plate: color-mix(in srgb, var(--mint) 6%, white);
+    --plate-2: color-mix(in srgb, var(--mint) 16%, white);
+    --sunk: var(--mint-200);
+    --jade: var(--mint-600);
+    --jade-ink: var(--mint-700);
+    --sky: var(--lavender-200);
+    --coral: var(--pink);
+
+    /* shadows tinted with the ink color */
+    --sh: color-mix(in srgb, var(--ink) 30%, transparent);
+    --sh-soft: color-mix(in srgb, var(--ink) 14%, transparent);
+    --sh-faint: color-mix(in srgb, var(--ink) 8%, transparent);
+    --clay: 0 22px 38px -20px var(--sh), 0 8px 16px -10px var(--sh-soft), inset 2px 3px 4px 0 rgba(255, 255, 255, .95), inset -3px -5px 9px 0 var(--sh-faint);
+    --clay-sm: 0 12px 22px -13px var(--sh), inset 2px 2px 3px 0 rgba(255, 255, 255, .92), inset -2px -3px 6px 0 var(--sh-faint);
+    --well: inset 4px 5px 11px -3px color-mix(in srgb, var(--ink) 18%, transparent), inset -2px -3px 6px 0 rgba(255, 255, 255, .9);
+    --lip: inset 0 1px 0 0 rgba(255, 255, 255, 1), inset 0 -1px 0 0 var(--sh-faint);
+    --lift: 0 10px 18px -11px color-mix(in srgb, var(--ink) 45%, transparent), 0 2px 4px -2px var(--sh-soft);
+    --lift-hi: 0 20px 30px -15px color-mix(in srgb, var(--ink) 45%, transparent), 0 5px 9px -4px var(--sh-soft);
+    --sink: 0 1px 2px -1px color-mix(in srgb, var(--ink) 25%, transparent), inset 0 2px 5px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+
+    /* glossy neutral surfaces (white with a hint of mint) */
+    --gloss: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, var(--mint) 5%, white) 46%, color-mix(in srgb, var(--mint) 14%, white) 46.01%, color-mix(in srgb, var(--mint) 24%, white) 100%);
+    --gloss-plate: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, var(--mint) 4%, white) 46%, color-mix(in srgb, var(--mint) 9%, white) 46.01%, color-mix(in srgb, var(--mint) 15%, white) 100%);
+    --gloss-down: linear-gradient(180deg, color-mix(in srgb, var(--mint) 24%, white) 0%, color-mix(in srgb, var(--mint) 14%, white) 54%, color-mix(in srgb, var(--mint) 5%, white) 54.01%, #FFFFFF 100%);
+
+    /* main buttons: glossy mint */
+    --gloss-jade: linear-gradient(180deg, color-mix(in srgb, var(--mint) 50%, white) 0%, color-mix(in srgb, var(--mint) 78%, white) 46%, var(--mint) 46.01%, color-mix(in srgb, var(--mint) 82%, var(--deep)) 100%);
+    --gloss-jade-down: linear-gradient(180deg, color-mix(in srgb, var(--mint) 80%, var(--deep)) 0%, color-mix(in srgb, var(--mint) 92%, var(--deep)) 54%, color-mix(in srgb, var(--mint) 75%, white) 54.01%, color-mix(in srgb, var(--mint) 55%, white) 100%);
+    --lip-jade: inset 0 1px 0 0 rgba(255, 255, 255, .8), inset 0 -1px 0 0 color-mix(in srgb, var(--deep) 35%, transparent);
+    --lift-jade: 0 12px 20px -11px color-mix(in srgb, var(--mint-600) 85%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--mint-600) 30%, transparent);
+    --lift-jade-hi: 0 22px 32px -15px color-mix(in srgb, var(--mint-600) 90%, transparent), 0 5px 9px -4px color-mix(in srgb, var(--mint-600) 35%, transparent);
+
+    /* card surface used by many blocks */
+    --card: linear-gradient(160deg, #FFFFFF, var(--plate) 46%, var(--plate-2));
+}
+
+/* =============================================================
+   2. FONTS: Unbounded Medium for big text, Albert Sans for body
+   ============================================================= */
+h1,
+h2,
+h3,
+h4 {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -.02em
+}
+
+.hero h1 {
+    font-size: clamp(2.1rem, 5.2vw, 3.8rem);
+    font-weight: 500;
+    line-height: 1.08;
+    max-width: 16ch
+}
+
+.h2 {
+    font-size: clamp(1.55rem, 3.2vw, 2.4rem);
+    line-height: 1.15
+}
+
+.center .h2 {
+    max-width: 22ch
+}
+
+.close-plate h2 {
+    font-size: clamp(1.55rem, 3.3vw, 2.35rem);
+    line-height: 1.15;
+    max-width: 20ch
+}
+
+.body h3 {
+    font-size: 1.32rem;
+    line-height: 1.2;
+    max-width: 20ch
+}
+
+.brand {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: 1.04rem;
+    font-weight: 500;
+    letter-spacing: -.02em
+}
+
+.trust span {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: .9rem;
+    font-weight: 500
+}
+
+/* =============================================================
+   3. TEMPLATE PARTS THAT HAD COLORS WRITTEN DIRECTLY IN THEM
+   ============================================================= */
+/* soft background wash: mint, lavender, a touch of pink (like the palette card) */
+body::before {
+    background:
+        radial-gradient(48vw 40vw at 12% 6%, color-mix(in srgb, var(--mint) 45%, transparent), transparent 62%),
+        radial-gradient(40vw 36vw at 88% 22%, color-mix(in srgb, var(--lavender) 18%, transparent), transparent 64%),
+        radial-gradient(52vw 44vw at 60% 96%, color-mix(in srgb, var(--pink) 12%, transparent), transparent 66%);
+}
+
+.bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, color-mix(in srgb, var(--plate) 92%, transparent) 46%, color-mix(in srgb, var(--plate-2) 90%, transparent) 46.01%, color-mix(in srgb, var(--mint-100) 90%, transparent) 100%)
+}
+
+@media (max-width:1000px) {
+    .bar {
+        background: linear-gradient(160deg, #FFFFFF, var(--plate-2))
+    }
+}
+
+.mark {
+    background: linear-gradient(155deg, var(--mint-300), var(--mint) 55%, var(--mint-600));
+    box-shadow: 0 8px 14px -8px var(--mint-600), inset 1px 2px 3px rgba(255, 255, 255, .75), inset -2px -3px 5px color-mix(in srgb, var(--deep) 28%, transparent)
+}
+
+.mark::after {
+    background: color-mix(in srgb, var(--ink) 65%, transparent)
+}
+
+/* your own logo: drop img/logo.png in and it replaces the mint square */
+.mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain
+}
+
+.mark:has(img) {
+    background: none;
+    box-shadow: none;
+    border-radius: 0
+}
+
+.mark:has(img)::after {
+    display: none
+}
+
+.btn.solid,
+.pill b,
+.drawer .btn {
+    color: var(--ink)
+}
+
+.btn.solid:active {
+    box-shadow: 0 1px 2px -1px color-mix(in srgb, var(--deep) 40%, transparent), inset 0 2px 6px 0 color-mix(in srgb, var(--deep) 34%, transparent)
+}
+
+.pill b {
+    box-shadow: 0 6px 10px -7px var(--mint-600), var(--lip-jade)
+}
+
+.drawer {
+    background: linear-gradient(170deg, #FFFFFF, var(--plate) 40%, var(--plate-2))
+}
+
+.drawer::-webkit-scrollbar-thumb {
+    background: var(--mint);
+    background-clip: padding-box
+}
+
+.field:focus {
+    box-shadow: var(--well), 0 0 0 3px color-mix(in srgb, var(--mint-600) 50%, transparent)
+}
+
+.slab,
+.q,
+.fix,
+.mock,
+.footbar {
+    background: var(--card)
+}
+
+.core,
+.close-plate {
+    background: linear-gradient(158deg, #FFFFFF, var(--plate) 46%, var(--mint-100))
+}
+
+.core .meter i {
+    background: linear-gradient(90deg, var(--mint-300), var(--mint));
+    box-shadow: inset 0 -3px 5px color-mix(in srgb, var(--deep) 22%, transparent), inset 0 2px 3px rgba(255, 255, 255, .6)
+}
+
+/* closed feature panels */
+.stave {
+    background: linear-gradient(163deg, var(--mint-100), color-mix(in srgb, var(--mint) 35%, white))
+}
+
+.stave.open {
+    background-color: var(--plate)
+}
+
+/* icon tiles + panel dots: mint / lavender / indigo */
+.t-jade {
+    background: linear-gradient(155deg, var(--mint-300), var(--mint))
+}
+
+.t-sky {
+    background: linear-gradient(155deg, var(--lavender-200), var(--lavender))
+}
+
+.t-coral {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--indigo) 70%, white), var(--indigo))
+}
+
+.tile svg,
+.t-sky svg {
+    stroke: var(--ink)
+}
+
+.t-coral svg {
+    stroke: #FFFFFF
+}
+
+/* =============================================================
+   4. COCO: mascot placeholders
+   Each Coco is an <img> pointing to img/coco-*.png.
+   If that file doesn't exist yet, the dashed placeholder shows.
+   Add the file, and Coco appears.
+   ============================================================= */
+.coco {
+    position: relative;
+    margin: 0;
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1
+}
+
+.coco img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain
+}
+
+.coco figcaption {
+    display: none
+}
+
+.coco.missing {
+    display: grid;
+    place-items: center;
+    border-radius: 30%;
+    border: 2px dashed color-mix(in srgb, var(--mint-600) 60%, transparent);
+    background: repeating-linear-gradient(135deg, var(--mint-200) 0 10px, var(--mint-50) 10px 20px)
+}
+
+.coco.missing img {
+    display: none
+}
+
+.coco.missing figcaption {
+    display: block;
+    padding: 6px;
+    text-align: center;
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: .74rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--jade-ink)
+}
+
+.coco.missing figcaption small {
+    display: block;
+    margin-top: 3px;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+    font-size: .62rem;
+    font-weight: 600;
+    opacity: .8
+}
+
+.coco-xs {
+    width: 34px
+}
+
+.coco-xs.missing {
+    border-radius: 50%;
+    border-width: 1.5px
+}
+
+.coco-xs.missing figcaption {
+    padding: 0;
+    font-size: .48rem
+}
+
+.coco-sm {
+    width: 72px
+}
+
+.coco-sm.missing figcaption small {
+    display: none
+}
+
+.coco-md {
+    width: 130px
+}
+
+.coco-lg {
+    width: 170px
+}
+
+/* =============================================================
+   4b. BIG PORTRAIT COCO (made for 500 x 700 px PNGs)
+   Any image shape still fits inside without being cropped.
+   ============================================================= */
+.coco-portrait {
+    aspect-ratio: 5 / 7
+}
+
+.coco-portrait.missing {
+    border-radius: 28px
+}
+
+/* FAQ: Coco on the left, questions on the right */
+.faq-wrap {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+    max-width: 1060px;
+    margin-top: 48px
+}
+
+.faq-wrap .faq {
+    max-width: none;
+    margin: 0;
+    text-align: left
+}
+
+.faq-coco {
+    width: 100%
+}
+
+/* Signup: Coco on the left, form on the right */
+.close-plate {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+    text-align: left
+}
+
+.close-plate .cta-coco {
+    width: 100%
+}
+
+.close-plate h2 {
+    margin-left: 0
+}
+
+.close-plate .cta-form {
+    margin: 28px 0 0
+}
+
+.close-plate .cta-btns {
+    justify-content: flex-start
+}
+
+/* thank-you popup */
+.popup-inner .coco-portrait {
+    width: 200px
+}
+
+@media (max-width:760px) {
+
+    .faq-wrap,
+    .close-plate {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        text-align: center
+    }
+
+    .faq-coco,
+    .close-plate .cta-coco {
+        width: 180px;
+        margin: 0 auto
+    }
+
+    .close-plate h2 {
+        margin-left: auto
+    }
+
+    .close-plate .cta-form {
+        margin: 26px auto 0
+    }
+
+    .close-plate .cta-btns {
+        justify-content: center
+    }
+}
+
+/* Coco's chat avatar: round, with a lavender ring */
+.msg-row .coco-xs {
+    border-radius: 50%;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 2px var(--lavender-200)
+}
+
+/* Coco talking: avatar + speech bubble */
+.coco-say {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    max-width: 640px;
+    margin: 22px auto 0;
+    text-align: left
+}
+
+.bubble {
+    position: relative;
+    padding: 14px 20px;
+    border-radius: 22px 22px 22px 6px;
+    background: linear-gradient(160deg, #FFFFFF, var(--plate));
+    box-shadow: var(--clay-sm);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-2)
+}
+
+.bubble b {
+    color: var(--jade-ink);
+    font-weight: 600
+}
+
+@media (max-width:560px) {
+    .coco-say {
+        flex-direction: column;
+        text-align: center
+    }
+
+    .bubble {
+        border-radius: 22px
+    }
+}
+
+/* What changes: Coco says "Got you bro!" */
+.fix-coco {
+    margin-top: 26px
+}
+
+.fix-coco .coco {
+    width: 230px
+}
+
+.bubble.big {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink)
+}
+
+/* FAQ + signup + popup Coco */
+
+
+.lede .sig {
+    display: block;
+    margin-top: 8px;
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: .78rem;
+    font-weight: 500;
+    color: var(--jade-ink)
+}
+
+/* =============================================================
+   5. HEADER TAGLINE + HERO
+   ============================================================= */
+.brand-tag {
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    font-family: 'Albert Sans', system-ui, sans-serif;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-2)
+}
+
+/* not enough room next to the menu on mid-size screens, or on small phones */
+@media (min-width:1001px) and (max-width:1180px),
+(max-width:420px) {
+    .brand-tag {
+        display: none
+    }
+}
+
+/* hero: title on the left, big Coco on the right */
+.hero {
+    padding-top: calc(var(--bar) + 40px);
+    text-align: left
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 40px;
+    align-items: center
+}
+
+.hero .intro {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 500;
+    color: var(--ink)
+}
+
+.hero h1 {
+    margin: 4px 0 0;
+    max-width: none;
+    font-size: clamp(3.2rem, 8vw, 6.2rem);
+    line-height: 1;
+    letter-spacing: -.035em;
+    color: var(--brand);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 82%, var(--deep)), var(--brand));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent
+}
+
+.hero .kicker {
+    margin-top: 24px;
+    font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+    font-weight: 600;
+    color: var(--ink)
+}
+
+.hero .sub {
+    margin: 10px 0 0;
+    max-width: 44ch
+}
+
+.hero .acts {
+    justify-content: flex-start
+}
+
+.coco-hero {
+    width: 100%;
+    max-width: 520px;
+    justify-self: center
+}
+
+/* the hero Coco keeps the PNG's own shape (any size works), the placeholder stays square */
+.coco-hero {
+    aspect-ratio: auto
+}
+
+.coco-hero img {
+    height: auto
+}
+
+.coco-hero.missing {
+    aspect-ratio: 1 / 1
+}
+
+.coco-hero.missing figcaption {
+    font-size: 1.2rem
+}
+
+.coco-hero.missing figcaption small {
+    font-size: .74rem
+}
+
+@media (max-width:900px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        text-align: center
+    }
+
+    /* on phones Coco still comes first */
+    .coco-hero {
+        order: -1;
+        max-width: 240px
+    }
+
+    .hero .sub {
+        margin-left: auto;
+        margin-right: auto
+    }
+
+    .hero .acts {
+        justify-content: center
+    }
+}
+
+/* the problem cards around Coco */
+.stage {
+    height: 580px
+}
+
+/* desktop: pull the problem bubbles in closer around Coco.
+   Make max-width / height smaller = closer, bigger = more spread out */
+@media (min-width:1001px) {
+    .stage {
+        max-width: 820px;
+        height: 520px
+    }
+
+    .s1 {
+        left: 0;
+        top: 40px
+    }
+
+    .s2 {
+        right: 0;
+        top: 24px
+    }
+
+    .s3 {
+        left: 30px;
+        bottom: 34px
+    }
+
+    .s4 {
+        right: 20px;
+        bottom: 50px
+    }
+}
+
+.slab p {
+    font-size: .88rem
+}
+
+/* Coco in the middle (keeps the template's "core" class so the parallax still centres it) */
+.stage .coco-center {
+    width: 300px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center
+}
+
+.coco-center .coco {
+    width: 210px
+}
+
+.coco-center .bubble {
+    border-radius: 22px;
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: .98rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink)
+}
+
+.coco-center .bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 16px;
+    height: 16px;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 3px;
+    background: var(--plate)
+}
+
+@media (max-width:1000px) and (min-width:721px) {
+    .stage {
+        height: 700px
+    }
+
+    .stage .coco-center {
+        width: 230px
+    }
+
+    .coco-center .coco {
+        width: 170px
+    }
+
+    .coco-center .bubble {
+        font-size: .88rem
+    }
+}
+
+@media (max-width:720px) {
+    .stage .coco-center {
+        width: auto
+    }
+}
+
+/* =============================================================
+   6. FEATURE PANELS: text left, mockup right
+   ============================================================= */
+.body.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 32px;
+    align-items: center;
+    min-width: 640px
+}
+
+.btext,
+.bvis {
+    min-width: 0
+}
+
+/* concept mockups */
+.mock {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    padding: 22px 18px 18px;
+    border-radius: 22px;
+    box-shadow: var(--clay-sm);
+    font-size: .86rem;
+    line-height: 1.45;
+    text-align: left
+}
+
+.mtag {
+    position: absolute;
+    top: -11px;
+    right: 16px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: .64rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--gloss);
+    box-shadow: var(--lift), var(--lip)
+}
+
+.mfile {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: .78rem;
+    color: var(--ink-2);
+    background: var(--sunk);
+    box-shadow: var(--well)
+}
+
+.mfile i {
+    width: 14px;
+    height: 18px;
+    border-radius: 3px;
+    background: linear-gradient(155deg, var(--lavender-200), var(--lavender))
+}
+
+.msg {
+    max-width: 90%;
+    padding: 10px 14px;
+    border-radius: 16px
+}
+
+.msg.me {
+    justify-self: end;
+    border-bottom-right-radius: 5px;
+    color: var(--ink);
+    background: var(--gloss-jade);
+    box-shadow: var(--lip-jade)
+}
+
+.msg.ai {
+    border-bottom-left-radius: 5px;
+    background: #FFFFFF;
+    box-shadow: 0 6px 12px -9px color-mix(in srgb, var(--ink) 45%, transparent)
+}
+
+.msg.ai b {
+    color: var(--jade-ink);
+    font-weight: 600
+}
+
+.msg-row {
+    justify-self: start;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: 94%
+}
+
+.msg-row .msg {
+    max-width: none
+}
+
+.mact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.mact span {
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: .74rem;
+    font-weight: 600;
+    background: var(--gloss);
+    box-shadow: var(--lift), var(--lip)
+}
+
+.mact span.go {
+    color: var(--ink);
+    background: var(--gloss-jade);
+    box-shadow: var(--lift-jade), var(--lip-jade)
+}
+
+/* code box: dark ink with mint / lavender highlights */
+pre.code {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    overflow: hidden;
+    white-space: pre;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .72rem;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--mint) 25%, white);
+    background: var(--ink)
+}
+
+.code .k {
+    color: var(--mint)
+}
+
+.code .s {
+    color: var(--lavender-200)
+}
+
+.code .c {
+    color: color-mix(in srgb, var(--ink-2) 60%, white)
+}
+
+.mplot svg,
+.mfold svg {
+    display: block;
+    width: 100%;
+    height: auto
+}
+
+.mseq {
+    padding: 8px 12px;
+    border-radius: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .74rem;
+    letter-spacing: .05em;
+    color: var(--ink-2);
+    background: var(--sunk);
+    box-shadow: var(--well)
+}
+
+.mseq b {
+    color: color-mix(in srgb, var(--pink) 50%, var(--ink))
+}
+
+.mrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: .82rem;
+    color: var(--ink-2)
+}
+
+.mrow b {
+    color: var(--ink);
+    font-weight: 600
+}
+
+.pill-c {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--pink-100)
+}
+
+/* small icon tile used in the closed panels */
+.tile-sm {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: 13px
+}
+
+.tile-sm svg {
+    width: 20px;
+    height: 20px
+}
+
+/* desktop: closed panels show their icon + name horizontally */
+@media (min-width:901px) {
+    .slabrow {
+        height: 510px
+    }
+
+    .stave {
+        flex-basis: 150px
+    }
+
+    .spine {
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 26px 20px
+    }
+
+    .spine .st {
+        writing-mode: horizontal-tb;
+        transform: none;
+        white-space: normal;
+        font-family: 'Unbounded', system-ui, sans-serif;
+        font-size: .98rem;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -.01em;
+        color: var(--ink)
+    }
+}
+
+/* open panel: big tool name next to its icon, question underneath */
+.ptitle {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}
+
+.ptag {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: var(--ink)
+}
+
+.body .ptitle+h3 {
+    max-width: 32ch;
+    margin-top: 20px;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--jade-ink)
+}
+
+.mfiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.mfile i.csv {
+    background: linear-gradient(155deg, var(--mint-300), var(--mint-600))
+}
+
+/* small status lines inside mockups */
+.msrc,
+.mok {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--ink-2)
+}
+
+.msrc {
+    margin-left: 42px
+}
+
+.msrc i,
+.mok i {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--lavender)
+}
+
+.mok {
+    justify-self: start;
+    padding: 4px 11px;
+    border-radius: 99px;
+    color: var(--jade-ink);
+    background: var(--mint-100)
+}
+
+.mok i {
+    background: var(--mint-600)
+}
+
+.mplot svg {
+    height: 74px
+}
+
+.mfold svg {
+    height: 150px
+}
+
+/* protein legend */
+.mlegend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-size: .72rem;
+    color: var(--ink-2)
+}
+
+.mlegend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px
+}
+
+.mlegend i {
+    width: 14px;
+    height: 8px;
+    border-radius: 99px
+}
+
+.mlegend .lg-helix {
+    background: var(--mint-600)
+}
+
+.mlegend .lg-sheet {
+    background: var(--lavender-200);
+    box-shadow: inset 0 0 0 1.5px var(--lavender)
+}
+
+.mlegend .lg-loop {
+    height: 3px;
+    background: var(--indigo)
+}
+
+.mlegend .lg-mut {
+    width: 9px;
+    height: 9px;
+    background: var(--pink)
+}
+
+.mlegend .conf {
+    margin-left: auto;
+    gap: 3px
+}
+
+.mlegend .conf b {
+    color: var(--ink);
+    font-weight: 700
+}
+
+/* medium screens: the open panel is too narrow for two columns, so show text only */
+@media (max-width:1200px) and (min-width:901px) {
+    .body.split {
+        grid-template-columns: 1fr;
+        min-width: 430px
+    }
+
+    .bvis {
+        display: none
+    }
+}
+
+/* small screens: panels become an accordion, mockup sits under the text */
+@media (max-width:900px) {
+    .bodywrap>.body.split {
+        min-width: 0;
+        grid-template-columns: 1fr;
+        gap: 22px
+    }
+
+    .bvis {
+        padding-top: 12px
+    }
+
+    .body .ptitle {
+        display: none
+    }
+
+    .bodywrap>.body h3 {
+        display: block;
+        margin-top: 0;
+        font-size: 1.1rem
+    }
+}
+
+/* =============================================================
+   7. WHAT IT FIXES: before -> after cards
+   ============================================================= */
+.fixes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-top: 48px
+}
+
+.fixes>* {
+    min-width: 0
+}
+
+.fix {
+    padding: 30px 28px;
+    border-radius: var(--r);
+    box-shadow: var(--clay)
+}
+
+.fix.key {
+    background: linear-gradient(158deg, #FFFFFF, var(--mint-100) 50%, var(--mint-200));
+    box-shadow: 0 34px 52px -24px color-mix(in srgb, var(--mint-600) 50%, transparent), 0 12px 20px -12px var(--sh-soft), inset 2px 3px 5px rgba(255, 255, 255, .98), inset -4px -6px 12px color-mix(in srgb, var(--mint-600) 14%, transparent)
+}
+
+.fix .was {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 13px;
+    border-radius: 99px;
+    font-size: .8rem;
+    color: var(--ink-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--pink);
+    background: var(--sunk);
+    box-shadow: var(--well)
+}
+
+.fix .was i {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border-radius: 99px;
+    background: var(--pink)
+}
+
+.fix h3 {
+    margin-top: 18px;
+    font-size: 1.1rem;
+    line-height: 1.3
+}
+
+.fix.key h3 {
+    color: var(--jade-ink)
+}
+
+.fix h3+p {
+    margin-top: 10px;
+    color: var(--ink-2);
+    font-size: .95rem
+}
+
+@media (max-width:720px) {
+    .fixes {
+        grid-template-columns: 1fr
+    }
+}
+
+/* =============================================================
+   8. START FREE / REQUEST A DEMO FORM
+   ============================================================= */
+.cta-form {
+    display: grid;
+    gap: 12px;
+    width: min(520px, 100%);
+    margin: 32px auto 0
+}
+
+.cta-form .field {
+    width: 100%
+}
+
+.field.area {
+    min-height: 104px;
+    resize: vertical;
+    border-radius: 22px;
+    font: inherit;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--ink)
+}
+
+.cta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px
+}
+
+.cta-btns .btn {
+    flex: 1 1 180px
+}
+
+/* thank-you popup */
+.popup-inner {
+    padding: 8px 4px;
+    text-align: center;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+    color: var(--ink)
+}
+
+.popup-inner .coco {
+    margin: 0 auto 14px
+}
+
+.popup-inner h2 {
+    font-family: 'Unbounded', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 1.35rem
+}
+
+.popup-inner p {
+    margin-top: 12px;
+    color: var(--ink-2)
+}
+
+/* button under the 3 feature panels that opens the demo page */
+.try-demo {
+    margin-top: 36px;
+    text-align: center
+}

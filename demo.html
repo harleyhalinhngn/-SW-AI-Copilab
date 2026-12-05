@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--
+  Built on the Celadon Template by TemplateMo
+  https://templatemo.com/tm-633-celadon
+-->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Try Coco - Copilab demo</title>
+        <meta name="description"
+              content="Try a demo of Coco, Copilab's AI lab assistant, on a COVID-19 RT-qPCR lab practice.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Albert+Sans:wght@400;500;600;700&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet" href="templatemo-633-celadon-style.css">
+        <link rel="stylesheet" href="copilab.css">
+        <link rel="stylesheet" href="demo.css">
+    </head>
+    <body>
+        <header class="top" id="top">
+            <div class="shell bar">
+                <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><img src="img/logo.png" alt="" onerror="this.remove()"></span>Copilab<span class="brand-tag">Optimizing lab experiments</span></a>
+                <nav class="nav">
+                    <a href="index.html#fixes">Why Copilab</a>
+                    <a href="index.html#features">What is Copilab</a>
+                    <a href="demo.html" aria-current="page">Try Coco</a>
+                    <a href="index.html#faq">Ask Coco</a>
+                </nav>
+                <a class="btn solid" href="index.html#start">Get early access</a>
+                <button class="burger"
+                        id="burger"
+                        aria-label="Open menu"
+                        aria-expanded="false"
+                        aria-controls="drawer">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </header>
+        <div class="scrim" id="scrim"></div>
+        <aside class="drawer" id="drawer" aria-label="Menu">
+            <span class="dtag">Menu</span>
+            <a href="index.html#fixes">Why Copilab</a>
+            <a href="index.html#features">What is Copilab</a>
+            <a href="demo.html">Try Coco</a>
+            <a href="index.html#faq">Ask Coco</a>
+            <a class="btn solid" href="index.html#start">Get early access</a>
+        </aside>
+
+        <main class="demo">
+            <section class="demo-hero">
+                <div class="shell center">
+                    <span class="eyebrow rv">Demo &middot; example data</span>
+                    <h1 class="h2 rv d1">Try Coco on a real experiment.</h1>
+                    <p class="lede rv d2">Follow one COVID-19 RT-qPCR lab practice, from protocol to data to protein. Pick a question and watch Coco work.</p>
+                </div>
+            </section>
+
+            <section class="shell demo-grid">
+                <!-- chat -->
+                <div class="chat-card rv d2">
+                    <div class="chat-head">
+                        <figure class="coco coco-xs head-avatar">
+                            <img src="img/coco-avatar.png" alt="" onerror="this.parentNode.classList.add('missing')">
+                            <figcaption>Coco</figcaption>
+                        </figure>
+                        <div>
+                            <b>Coco</b>
+                            <span class="status"><i></i>Demo mode &middot; pre-written answers</span>
+                        </div>
+                    </div>
+                    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+                    <div class="chips" id="chips"></div>
+                    <form class="chat-form" id="chat-form" autocomplete="off">
+                        <input class="field" id="chat-q" type="text" placeholder="Ask Coco anything..." aria-label="Ask Coco a question">
+                        <button class="send" type="submit" aria-label="Send">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- notebook that fills up as Coco works -->
+                <aside class="notebook rv d3" aria-label="Experiment notebook">
+                    <span class="nb-tag">Notebook</span>
+                    <h2>Experiment 4</h2>
+                    <p class="nb-sub">SARS-CoV-2 RT-qPCR &middot; lab practice with synthetic controls</p>
+                    <ol class="nb-steps">
+                        <li class="nb-step" data-step="protocol"><i></i>Protocol</li>
+                        <li class="nb-step" data-step="code"><i></i>Data analysis</li>
+                        <li class="nb-step" data-step="protein"><i></i>Protein</li>
+                    </ol>
+                    <h3>Files</h3>
+                    <ul class="nb-files" id="nb-files">
+                        <li><i class="pdf"></i>RT-qPCR_protocol.pdf</li>
+                        <li><i class="csv"></i>ct_values_run2.csv</li>
+                    </ul>
+                    <h3>Log</h3>
+                    <ul class="nb-log" id="nb-log">
+                        <li>Protocol uploaded &middot; 9 steps</li>
+                    </ul>
+                </aside>
+            </section>
+
+            <p class="shell demo-note">This is a demo with pre-written answers and example data, not a live AI. The real Coco is being built now.</p>
+        </main>
+
+        <footer class="foot">
+            <div class="shell">
+                <div class="footbar">
+                    <p>&copy; 2026 Copilab. A student project in development.</p>
+                    <p>Design by <a rel="nofollow noopener" href="https://templatemo.com" target="_blank">TemplateMo</a> <a rel="nofollow noopener"
+    href="https://www.tooplate.com"
+    target="_blank">Tooplate</a></p>
+                </div>
+            </div>
+        </footer>
+
+        <button class="up" id="up" aria-label="Back to top">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 19V6M6 12l6-6 6 6" />
+            </svg>
+        </button>
+
+        <!-- template script: header, menu, reveal animations -->
+        <script src="templatemo-633-celadon-script.js"></script>
+        <!-- the demo chat -->
+        <script src="demo.js"></script>
+
+        <!-- visit tracking: same as the landing page, so demo visits also show up in the visitors sheet -->
+        <script src="https://code.jquery.com/jquery-latest.min.js"></script>
+        <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+        <script type="application/javascript">
+            var ip = "null";
+            function getIP(json) {
+                try {
+                    ip = json.ip;
+                } catch (e) {
+                    ip = "unknown";
+                }
+            }
+        </script>
+        <script type="application/javascript" src="https://jsonip.com?format=jsonp&callback=getIP"></script>
+        <script src="copilab.js"></script>
+    </body>
+</html>

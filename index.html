@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!--
+  Built on the Celadon Template by TemplateMo
+  https://templatemo.com/tm-633-celadon
+-->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Copilab - Optimizing lab experiments</title>
+        <meta name="description"
+              content="Copilab is a digital lab notebook where Coco, your AI assistant, guides you from protocol to results.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <!-- Unbounded Medium for big text, Albert Sans for body text -->
+        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Albert+Sans:wght@400;500;600;700&display=swap"
+              rel="stylesheet">
+        <!-- template styles (unchanged) -->
+        <link rel="stylesheet" href="templatemo-633-celadon-style.css">
+        <!-- professor's libraries: loading spinner + popup -->
+        <link href="https://cdn.jsdelivr.net/npm/busy-load/dist/app.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/gh/dinoqqq/simple-popup@master/dist/jquery.simple-popup.min.css" rel="stylesheet" type="text/css" />
+        <!-- Copilab styles: palette, fonts, Coco, new sections -->
+        <link rel="stylesheet" href="copilab.css">
+    </head>
+    <body>
+        <!--
+          COCO IMAGES
+          Put these files in a folder named "img" next to this page:
+            img/coco-hero.png       BIG Coco on the right of the title (the first thing people see)
+            img/coco-sit.png        sitting between the student problems
+            img/coco-thumbsup.png   "Got you bro!" in What changes
+            img/coco-wave.png       signup
+            img/coco-think.png      FAQ
+            img/coco-celebrate.png  thank-you popup
+            img/coco-avatar.png     small head for chat bubbles
+            img/logo.png            header logo (square, shows at 30px; export 120 x 120 or use logo.svg)
+          All of these (except the avatar) sit in a tall 5:7 frame, made for 500 x 700 px PNGs.
+          Until a file exists, a dashed placeholder shows in its place.
+        -->
+        <header class="top" id="top">
+            <div class="shell bar">
+                <a class="brand" href="#home"><span class="mark" aria-hidden="true"><img src="img/logo.png" alt="" onerror="this.remove()"></span>Copilab<span class="brand-tag">Optimizing lab experiments</span></a>
+                <nav class="nav">
+                    <a href="#fixes">Why Copilab</a>
+                    <a href="#features">What is Copilab</a>
+                    <a href="demo.html">Try Coco</a>
+                    <a href="#faq">Ask Coco</a>
+                </nav>
+                <a class="btn solid" href="#start">Get early access</a>
+                <button class="burger"
+                        id="burger"
+                        aria-label="Open menu"
+                        aria-expanded="false"
+                        aria-controls="drawer">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </header>
+        <div class="scrim" id="scrim"></div>
+        <aside class="drawer" id="drawer" aria-label="Menu">
+            <span class="dtag">Menu</span>
+            <a href="#fixes">Why Copilab</a>
+            <a href="#features">What is Copilab</a>
+            <a href="demo.html">Try Coco</a>
+            <a href="#faq">Ask Coco</a>
+            <a class="btn solid" href="#start">Get early access</a>
+        </aside>
+        <main id="home">
+
+            <!-- ========== 1. HERO ========== -->
+            <section class="hero">
+                <div class="shell">
+                    <div class="hero-grid">
+                        <div class="hero-text">
+                            <p class="intro rv">Introducing</p>
+                            <h1 class="rv d1">Copilab!</h1>
+                            <p class="kicker rv d2">Struggling with lab experiments and assignments?</p>
+                            <p class="sub rv d2">The digital lab notebook where Coco, your AI assistant, guides you from protocol to results.</p>
+                            <div class="acts rv d3">
+                                <a class="btn solid" href="#start">Get early access</a>
+                                <a class="btn" href="#features">Meet Coco</a>
+                            </div>
+                        </div>
+                        <figure class="coco coco-hero rv d2">
+                            <img src="img/coco-hero.png" alt="Coco, the Copilab AI assistant" onerror="this.parentNode.classList.add('missing')">
+                            <figcaption>Coco<small>coco-hero.png (big, transparent PNG)</small></figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- student problems floating around Coco (decorative) -->
+                    <div class="stage rv d3" aria-hidden="true">
+                        <div class="slab s1" data-depth="14">
+                            <span class="src"><i class="dot" style="background:var(--mint)"></i>Note to self, 2 a.m.</span>
+                            <p>"How do I make sense of these messy PDFs, Excel sheets and R scripts? I don't have time to learn Python to write code..."</p>
+                        </div>
+                        <div class="slab s2" data-depth="-18">
+                            <span class="src"><i class="dot" style="background:var(--pink)"></i>Lab group chat</span>
+                            <p>"I followed the protocol and it failed... for the 3rd time..."</p>
+                        </div>
+                        <div class="slab s3" data-depth="-11">
+                            <span class="src"><i class="dot" style="background:var(--lavender)"></i>Draft to my TA</span>
+                            <p>"Should I ask TA about this step again? (5th time...)"</p>
+                        </div>
+                        <div class="slab s4" data-depth="16">
+                            <span class="src"><i class="dot" style="background:var(--indigo)"></i>Searching my laptop</span>
+                            <p>"Where did I save all my data and experiment records?! I'm totally lost."</p>
+                        </div>
+                        <div class="core coco-center" data-depth="7">
+                            <p class="bubble">Is this you during lab sessions?</p>
+                            <figure class="coco coco-portrait">
+                                <img src="img/coco-sit.png" alt="" onerror="this.parentNode.classList.add('missing')">
+                                <figcaption>Coco<small>coco-sit.png</small></figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 2. COCO IS HERE TO HELP (answers the problems right above) ========== -->
+            <section class="pad" id="fixes">
+                <div class="shell center">
+                    <span class="eyebrow rv">Coco is here to help!</span>
+                    <h2 class="h2 rv">Your lab assistant, on your side 24/7.</h2>
+                    <div class="coco-say fix-coco rv d1">
+                        <figure class="coco coco-portrait">
+                            <img src="img/coco-thumbsup.png" alt="Coco giving a thumbs up" onerror="this.parentNode.classList.add('missing')">
+                            <figcaption>Coco<small>coco-thumbsup.png</small></figcaption>
+                        </figure>
+                        <p class="bubble big">Got you bro!</p>
+                    </div>
+                </div>
+                <div class="shell">
+                    <div class="fixes">
+                        <article class="fix rv">
+                            <p class="was"><i></i>Files scattered across ten folders</p>
+                            <h3>One notebook per experiment</h3>
+                            <p>Protocol, data, code and notes, all in one place.</p>
+                        </article>
+                        <article class="fix rv d1">
+                            <p class="was"><i></i>Protocols that skip steps</p>
+                            <h3>Every step, explained</h3>
+                            <p>Coco fills the gaps before you waste a sample.</p>
+                        </article>
+                        <article class="fix rv">
+                            <p class="was"><i></i>"I can't code."</p>
+                            <h3>Code you can actually read</h3>
+                            <p>Written for your data, explained line by line.</p>
+                        </article>
+                        <article class="fix key rv d1">
+                            <p class="was"><i></i>AI answers you can't check</p>
+                            <h3>You approve every step</h3>
+                            <p>Coco proposes, waits for your OK, then runs and logs it.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- who it is for -->
+            <section class="pad-s">
+                <div class="shell rv">
+                    <p class="trust-cap">For students and new researchers in any bio lab</p>
+                    <div class="trust">
+                        <span>Biotechnology</span><span>Biochemistry</span><span>Chemical &amp; Biological Eng.</span><span>Life Science</span><span>+ any bio-related major</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 3. WHAT IS COPILAB: THREE FEATURE PANELS ========== -->
+            <section class="pad" id="features">
+                <div class="shell center">
+                    <span class="eyebrow rv">What is Copilab?</span>
+                    <h2 class="h2 rv">Three tools, one lab notebook.</h2>
+                    <p class="lede rv d1">From reading your protocol to data analysis, coding and protein discovery. Every step assisted and remembered by Coco.</p>
+                    <p class="hint rv d1">Click a panel to open it.</p>
+                </div>
+                <div class="shell">
+                    <div class="slabrow rv" id="slabrow">
+
+                        <!-- panel 1: protocol notebook -->
+                        <div class="stave open" role="button" tabindex="0" aria-expanded="true">
+                            <div class="spine"><span class="tile tile-sm t-jade"><svg viewBox="0 0 24 24"> <path d="M4 6h16v11H9l-5 4z" /> <path d="M9 11h6" /> </svg></span><span class="st">Protocol Notebook</span></div>
+                            <div class="bodywrap">
+                                <div class="body split">
+                                    <div class="btext">
+                                        <div class="ptitle">
+                                        <div class="tile t-jade">
+                                                <svg viewBox="0 0 24 24">
+                                                    <path d="M4 6h16v11H9l-5 4z" />
+                                                    <path d="M9 11h6" />
+                                                </svg>
+                                            </div>
+                                            <span class="ptag">Protocol Notebook</span>
+                                        </div>
+                                        <h3>Struggling with lab assignments and messy data?</h3>
+                                        <p>Upload your protocol and Coco turns it into a step-by-step checklist for each experiment. Ask about any step as you go: Coco fills the gaps, explains the "why", and saves your notes, results and files to that experiment automatically.</p>
+                                        <p class="proof">Every answer points back to <b>the line in your protocol</b> it came from.</p>
+                                    </div>
+                                    <div class="bvis" aria-hidden="true">
+                                        <div class="mock">
+                                            <span class="mtag">Concept preview</span>
+                                            <div class="mfiles"><span class="mfile"><i></i>Lab3_miniprep_protocol.pdf</span><span class="mfile"><i class="csv"></i>nanodrop_results.csv</span></div>
+                                            <div class="msg me">My plasmid yield is only 18 ng/µL. Did I do something wrong?</div>
+                                            <div class="msg-row">
+                                                <figure class="coco coco-xs">
+                                                    <img src="img/coco-avatar.png" alt="" onerror="this.parentNode.classList.add('missing')">
+                                                    <figcaption>Coco</figcaption>
+                                                </figure>
+                                                <div class="msg ai">Probably not you! Step 1 uses only <b>1.5 mL of culture</b>, and step 9 elutes right away. Try 3 mL, and let the buffer sit <b>1–2 min</b> before spinning.</div>
+                                            </div>
+                                            <span class="msrc"><i></i>Source: your protocol, steps 1 and 9</span>
+                                            <div class="mact"><span class="go">Save to Experiment 3</span><span>Why does this help?</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- panel 2: code generator -->
+                        <div class="stave" role="button" tabindex="0" aria-expanded="false">
+                            <div class="spine"><span class="tile tile-sm t-sky"><svg viewBox="0 0 24 24"> <path d="M8 7l-5 5 5 5" /> <path d="M16 7l5 5-5 5" /> <path d="M13.5 4.5l-3 15" /> </svg></span><span class="st">Code Generator</span></div>
+                            <div class="bodywrap">
+                                <div class="body split">
+                                    <div class="btext">
+                                        <div class="ptitle">
+                                        <div class="tile t-sky">
+                                                <svg viewBox="0 0 24 24">
+                                                    <path d="M8 7l-5 5 5 5" />
+                                                    <path d="M16 7l5 5-5 5" />
+                                                    <path d="M13.5 4.5l-3 15" />
+                                                </svg>
+                                            </div>
+                                            <span class="ptag">Code Generator</span>
+                                        </div>
+                                        <h3>No more coding burden.</h3>
+                                        <p>Tell Coco what you need in plain words. It writes the R or Python for your data, runs it after your OK, and explains every line.</p>
+                                        <p class="proof">Starts with <b>R and Python</b>. Nothing to install.</p>
+                                    </div>
+                                    <div class="bvis" aria-hidden="true">
+                                        <div class="mock">
+                                            <span class="mtag">Concept preview</span>
+                                            <div class="msg me">Make a fold-change bar chart from my qPCR data.</div>
+<pre class="code"><span class="c"># qPCR fold change (ΔΔCt method)</span>
+d &lt;- <span class="k">read.csv</span>(<span class="s">"qpcr_ct.csv"</span>)
+d$dCt  &lt;- d$target - d$GAPDH
+ctrl   &lt;- <span class="k">mean</span>(d$dCt[d$group == <span class="s">"ctrl"</span>])
+d$fold &lt;- 2^-(d$dCt - ctrl)</pre>
+                                            <span class="mok"><i></i>Approved by you &middot; ran in 0.4 s</span>
+                                            <div class="mplot">
+                                                <svg viewBox="0 0 260 78">
+                                                    <path d="M38 6V62H236" fill="none" style="stroke:var(--lavender-200)" stroke-width="1.5" />
+                                                    <rect x="72" y="46.4" width="44" height="15.6" rx="4" style="fill:var(--lavender-200)" />
+                                                    <rect x="158" y="12" width="44" height="50" rx="4" style="fill:var(--mint)" />
+                                                    <path d="M94 42V51M90 42h8M180 6V18M176 6h8" fill="none" style="stroke:var(--ink)" stroke-width="1.3" />
+                                                    <text x="94" y="74" font-size="10" text-anchor="middle" style="fill:var(--ink-2)">Control</text>
+                                                    <text x="180" y="74" font-size="10" text-anchor="middle" style="fill:var(--ink-2)">Treated</text>
+                                                    <text x="122" y="44" font-size="11" font-weight="700" style="fill:var(--ink)">1.0×</text>
+                                                    <text x="208" y="16" font-size="11" font-weight="700" style="fill:var(--ink)">3.2×</text>
+                                                </svg>
+                                            </div>
+                                            <div class="msg-row">
+                                                <figure class="coco coco-xs">
+                                                    <img src="img/coco-avatar.png" alt="" onerror="this.parentNode.classList.add('missing')">
+                                                    <figcaption>Coco</figcaption>
+                                                </figure>
+                                                <div class="msg ai">Treated cells show <b>3.2× more expression</b> than control. Want me to add a t-test?</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- panel 3: protein discovery -->
+                        <div class="stave" role="button" tabindex="0" aria-expanded="false">
+                            <div class="spine"><span class="tile tile-sm t-coral"><svg viewBox="0 0 24 24"> <path d="M7 3c8 4 8 14 0 18" /> <path d="M17 3c-8 4-8 14 0 18" /> <path d="M8.5 8h7M8.5 16h7" /> </svg></span><span class="st">Protein Discovery</span></div>
+                            <div class="bodywrap">
+                                <div class="body split">
+                                    <div class="btext">
+                                        <div class="ptitle">
+                                        <div class="tile t-coral">
+                                                <svg viewBox="0 0 24 24">
+                                                    <path d="M7 3c8 4 8 14 0 18" />
+                                                    <path d="M17 3c-8 4-8 14 0 18" />
+                                                    <path d="M8.5 8h7M8.5 16h7" />
+                                                </svg>
+                                            </div>
+                                            <span class="ptag">Protein Discovery</span>
+                                        </div>
+                                        <h3>See your protein in 3D.</h3>
+                                        <p>Paste a sequence. Coco predicts its 3D structure and shows what a mutation might change. No GPU, no setup.</p>
+                                        <p class="proof">Powered by <b>protein language models</b> (ESMFold, ESM-2).</p>
+                                    </div>
+                                    <div class="bvis" aria-hidden="true">
+                                        <div class="mock">
+                                            <span class="mtag">Concept preview</span>
+                                            <div class="mseq">MKTAYIAKQRQISFVKSHFSRQLEERA<b>L</b>GLIEVQAPILSRVGDGTQDNLSGAEKAVQ</div>
+                                            <div class="mfold">
+                                                <svg viewBox="0 0 320 166" role="img" aria-label="Predicted protein structure: two alpha helices, a three-strand beta sheet, and a mutation marked on the first helix">
+                                                <path d="M151.0 35.6 C 180 44, 188 100, 155.4 100.0" fill="none" style="stroke:var(--indigo)" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+                                                <path d="M39.0 118.3 C 12 128, 18 160, 80 156 S 200 162, 222 140" fill="none" style="stroke:var(--indigo)" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+                                                <path d="M222 34 Q 237 10, 252 34" fill="none" style="stroke:var(--indigo)" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+                                                <path d="M252 140 Q 267 164, 282 140" fill="none" style="stroke:var(--indigo)" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+                                                <path d="M50.2 32.5 L50.3 32.7 L50.4 33.0 L50.5 33.6 L50.7 34.3 L51.0 35.2 L51.3 36.2 L51.7 37.3 L52.2 38.6 L52.7 39.9 L53.4 41.3 L54.1 42.8 L54.9 44.3 L55.8 45.7 L56.7 47.1 L57.8 48.5 L58.9 49.8 L60.0 50.9 L61.3 52.0 L62.5 52.9 L63.8 53.7 L65.2 54.3 L66.5 54.7 L67.9 54.9 L69.2 54.9 L70.6 54.7" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M84.6 29.4 L84.7 29.6 L84.8 29.9 L85.0 30.4 L85.1 31.0 L85.4 31.9 L85.7 32.9 L86.1 34.0 L86.5 35.2 L87.1 36.5 L87.7 37.9 L88.4 39.4 L89.2 40.8 L90.0 42.3 L91.0 43.7 L92.0 45.1 L93.1 46.4 L94.2 47.6 L95.4 48.7 L96.7 49.6 L98.0 50.4 L99.3 51.1 L100.7 51.5 L102.0 51.8 L103.4 51.8 L104.7 51.7" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M119.2 26.4 L119.2 26.7 L119.4 27.2 L119.6 27.8 L119.8 28.6 L120.1 29.5 L120.4 30.6 L120.9 31.8 L121.4 33.2 L122.0 34.5 L122.7 36.0 L123.4 37.4 L124.3 38.9 L125.2 40.3 L126.2 41.7 L127.3 43.0 L128.4 44.3 L129.6 45.4 L130.9 46.4 L132.2 47.2 L133.5 47.9 L134.8 48.3 L136.2 48.6 L137.5 48.8 L138.9 48.7" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M139.4 124.9 L139.3 124.7 L139.2 124.4 L139.1 123.8 L138.9 123.1 L138.7 122.2 L138.4 121.2 L138.0 120.0 L137.6 118.8 L137.1 117.4 L136.5 116.0 L135.9 114.5 L135.1 113.0 L134.3 111.5 L133.4 110.1 L132.4 108.7 L131.3 107.3 L130.2 106.1 L129.0 105.0 L127.8 104.1 L126.5 103.3 L125.2 102.6 L123.9 102.2 L122.6 101.9 L121.2 101.9 L119.9 102.0" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M104.9 126.8 L104.9 126.6 L104.8 126.3 L104.7 125.8 L104.5 125.1 L104.3 124.3 L104.0 123.3 L103.7 122.1 L103.3 120.9 L102.8 119.6 L102.2 118.1 L101.6 116.7 L100.8 115.2 L100.0 113.7 L99.1 112.2 L98.2 110.8 L97.1 109.5 L96.0 108.2 L94.9 107.1 L93.6 106.1 L92.4 105.3 L91.1 104.6 L89.7 104.1 L88.4 103.8 L87.1 103.7 L85.7 103.8" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M70.4 128.5 L70.3 128.2 L70.2 127.8 L70.1 127.1 L69.9 126.3 L69.6 125.4 L69.3 124.3 L68.9 123.0 L68.4 121.7 L67.9 120.3 L67.3 118.9 L66.6 117.4 L65.8 115.9 L64.9 114.4 L63.9 113.0 L62.9 111.6 L61.8 110.4 L60.7 109.2 L59.5 108.2 L58.2 107.3 L56.9 106.6 L55.6 106.1 L54.3 105.7 L52.9 105.6 L51.6 105.6" fill="none" style="stroke:var(--mint-300)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M35.1 58.0 L36.4 57.7 L37.7 57.3 L39.0 56.7 L40.2 56.0 L41.3 55.0 L42.4 53.9 L43.5 52.7 L44.4 51.4 L45.3 49.9 L46.1 48.4 L46.8 46.9 L47.5 45.3 L48.0 43.7 L48.5 42.1 L48.9 40.6 L49.2 39.2 L49.4 37.8 L49.6 36.6 L49.8 35.5 L49.9 34.6 L50.0 33.8 L50.0 33.2 L50.1 32.8 L50.1 32.5 L50.2 32.5" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M70.6 54.7 L71.9 54.4 L73.1 53.8 L74.4 53.1 L75.5 52.2 L76.7 51.1 L77.7 49.9 L78.7 48.6 L79.6 47.2 L80.4 45.7 L81.1 44.1 L81.8 42.6 L82.3 41.0 L82.8 39.4 L83.2 37.9 L83.6 36.4 L83.9 35.1 L84.1 33.8 L84.2 32.7 L84.3 31.7 L84.4 30.9 L84.5 30.2 L84.5 29.8 L84.6 29.5 L84.6 29.4" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M104.7 51.7 L106.0 51.4 L107.3 50.9 L108.6 50.2 L109.7 49.3 L110.9 48.3 L111.9 47.1 L112.9 45.8 L113.8 44.4 L114.7 43.0 L115.4 41.4 L116.1 39.9 L116.7 38.3 L117.2 36.7 L117.6 35.2 L118.0 33.7 L118.3 32.3 L118.5 31.0 L118.7 29.8 L118.8 28.8 L118.9 28.0 L118.9 27.3 L119.0 26.8 L119.0 26.5 L119.1 26.4 L119.2 26.4" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M138.9 48.7 L140.2 48.4 L141.5 47.9 L142.7 47.3 L143.9 46.5 L145.1 45.5 L146.2 44.3 L147.2 43.1 L148.1 41.7 L149.0 40.2 L149.7 38.7 L150.4 37.1 L151.0 35.6" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M155.4 100.0 L154.0 100.2 L152.7 100.5 L151.4 101.1 L150.2 101.8 L149.0 102.7 L147.8 103.8 L146.8 105.0 L145.8 106.3 L144.8 107.7 L144.0 109.2 L143.2 110.7 L142.5 112.2 L141.9 113.8 L141.4 115.4 L141.0 116.9 L140.6 118.3 L140.3 119.6 L140.1 120.8 L139.9 121.9 L139.7 122.9 L139.6 123.6 L139.6 124.2 L139.5 124.6 L139.4 124.9 L139.4 124.9" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M119.9 102.0 L118.5 102.3 L117.3 102.8 L116.0 103.5 L114.8 104.3 L113.6 105.4 L112.6 106.5 L111.5 107.8 L110.6 109.2 L109.7 110.7 L108.9 112.2 L108.2 113.7 L107.6 115.3 L107.1 116.8 L106.6 118.4 L106.2 119.8 L105.9 121.2 L105.7 122.4 L105.5 123.5 L105.3 124.5 L105.2 125.3 L105.1 126.0 L105.0 126.4 L105.0 126.7 L104.9 126.8" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M85.7 103.8 L84.4 104.1 L83.1 104.5 L81.8 105.2 L80.6 106.0 L79.4 107.0 L78.3 108.1 L77.3 109.3 L76.3 110.7 L75.5 112.2 L74.7 113.7 L73.9 115.2 L73.3 116.8 L72.7 118.3 L72.3 119.9 L71.8 121.3 L71.5 122.7 L71.2 124.0 L71.0 125.1 L70.9 126.1 L70.8 127.0 L70.7 127.7 L70.6 128.2 L70.5 128.5 L70.5 128.6 L70.4 128.5" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M51.6 105.6 L50.2 105.8 L48.9 106.2 L47.7 106.8 L46.4 107.6 L45.2 108.6 L44.1 109.7 L43.1 110.9 L42.1 112.2 L41.2 113.7 L40.4 115.2 L39.6 116.7 L39.0 118.3" fill="none" style="stroke:var(--mint-600)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <polygon points="216.5,140 227.5,140 227.5,48.0 232.5,48.0 222,34 211.5,48.0 216.5,48.0" style="fill:var(--lavender-200);stroke:var(--lavender)" stroke-width="1.5" stroke-linejoin="round"/>
+                                                <polygon points="246.5,34 257.5,34 257.5,126.0 262.5,126.0 252,140 241.5,126.0 246.5,126.0" style="fill:var(--lavender-200);stroke:var(--lavender)" stroke-width="1.5" stroke-linejoin="round"/>
+                                                <polygon points="276.5,140 287.5,140 287.5,48.0 292.5,48.0 282,34 271.5,48.0 276.5,48.0" style="fill:var(--lavender-200);stroke:var(--lavender)" stroke-width="1.5" stroke-linejoin="round"/>
+                                                <circle cx="82.3" cy="41.0" r="7.5" style="fill:var(--pink)" stroke="#FFFFFF" stroke-width="2.5"/>
+                                                <text x="93.3" y="28.0" font-size="12" font-weight="700" style="fill:var(--ink)">L28P</text>
+                                                </svg>
+                                            </div>
+                                            <div class="mlegend"><span><i class="lg-helix"></i>α-helix</span><span><i class="lg-sheet"></i>β-sheet</span><span><i class="lg-loop"></i>loop</span><span><i class="lg-mut"></i>mutation</span><span class="conf">Confidence <b>88</b>/100</span></div>
+                                            <div class="msg-row">
+                                                <figure class="coco coco-xs">
+                                                    <img src="img/coco-avatar.png" alt="" onerror="this.parentNode.classList.add('missing')">
+                                                    <figcaption>Coco</figcaption>
+                                                </figure>
+                                                <div class="msg ai"><b>L28P</b> puts a proline in the middle of a helix. That usually breaks it, so this mutation is <b>likely destabilizing</b>.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="shell try-demo rv">
+                    <a class="btn solid" href="demo.html">Try the Coco demo &rarr;</a>
+                    <p class="note">Watch Coco work through one real experiment, step by step.</p>
+                </div>
+            </section>
+
+            <!-- ========== 4. FAQ, answered by Coco ========== -->
+            <section class="pad" id="faq">
+                <div class="shell center">
+                    <span class="eyebrow rv">Questions</span>
+                    <h2 class="h2 rv">FAQ with Coco!</h2>
+                </div>
+                <div class="shell faq-wrap">
+                    <figure class="coco coco-portrait faq-coco rv">
+                        <img src="img/coco-think.png" alt="Coco thinking" onerror="this.parentNode.classList.add('missing')">
+                        <figcaption>Coco<small>coco-think.png</small></figcaption>
+                    </figure>
+                    <div class="faq">
+                        <div class="q rv" role="button" tabindex="0" aria-expanded="false">
+                            <div class="qh">
+                                <h3>Is my experiment data safe with you?</h3>
+                                <span class="plus"></span>
+                            </div>
+                            <div class="qb">
+                                <div>
+                                    <p>Yes. I only use your files to answer your own questions, and they are never used to train AI models.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="q rv" role="button" tabindex="0" aria-expanded="false">
+                            <div class="qh">
+                                <h3>Do I need to know how to code?</h3>
+                                <span class="plus"></span>
+                            </div>
+                            <div class="qb">
+                                <div>
+                                    <p>Not at all! Tell me what you need in plain words. I write the code and explain every line.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="q rv" role="button" tabindex="0" aria-expanded="false">
+                            <div class="qh">
+                                <h3>Where did you learn about lab work? How can I trust an AI?</h3>
+                                <span class="plus"></span>
+                            </div>
+                            <div class="qb">
+                                <div>
+                                    <p>I don't make up knowledge on my own. I was trained on lots of scientific text, and I search the web for you. I always show my sources so you can check me. I save you hours of searching, but your TA and professor still have the final word.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="q rv" role="button" tabindex="0" aria-expanded="false">
+                            <div class="qh">
+                                <h3>When can I use you?</h3>
+                                <span class="plus"></span>
+                            </div>
+                            <div class="qb">
+                                <div>
+                                    <p>I'm still being built! Leave your email below and you'll be one of the first to try me.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 5. START FREE / REQUEST A DEMO (data goes to tab_final) ========== -->
+            <section class="pad" id="start">
+                <div class="shell">
+                    <div class="close-plate rv">
+                        <figure class="coco coco-portrait cta-coco">
+                            <img src="img/coco-wave.png" alt="Coco waving" onerror="this.parentNode.classList.add('missing')">
+                            <figcaption>Coco<small>coco-wave.png</small></figcaption>
+                        </figure>
+                        <div class="cta-body">
+                        <span class="eyebrow">Early access</span>
+                        <h2>Be the first in your lab to try it.</h2>
+                        <div class="cta-form">
+                            <input class="field"
+                                   id="submit-email"
+                                   type="email"
+                                   placeholder="yourname@gmail.com"
+                                   aria-label="Your email">
+                            <textarea class="field area"
+                                      id="submit-advice"
+                                      rows="3"
+                                      placeholder="Tell Coco: what's the hardest part of your lab work right now? (optional)"
+                                      aria-label="What is the hardest part of your lab work"></textarea>
+                            <div class="cta-btns">
+                                <button class="btn solid cta-submit" type="button" id="create" data-request="free">Start for free</button>
+                                <button class="btn cta-submit" type="button" data-request="demo">Request a demo</button>
+                            </div>
+                        </div>
+                        <p class="note">No spam. We only email you when early access opens.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="shell">
+                <div class="footbar">
+                    <p>&copy; 2026 Copilab. A student project in development.</p>
+                    <p>Design by <a rel="nofollow noopener" href="https://templatemo.com" target="_blank">TemplateMo</a> <a rel="nofollow noopener"
+    href="https://www.tooplate.com"
+    target="_blank">Tooplate</a></p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- thank-you popup (shown after a signup) -->
+        <div id="popup" style="display:none;">
+            <div class="popup-inner">
+                <figure class="coco coco-portrait">
+                    <img src="img/coco-celebrate.png" alt="Coco celebrating" onerror="this.parentNode.classList.add('missing')">
+                    <figcaption>Coco<small>coco-celebrate.png</small></figcaption>
+                </figure>
+                <h2>You're on the list!</h2>
+                <p>Thanks for helping me you are such an angel!!! Have a great day and see you in the lab!</p>
+            </div>
+        </div>
+
+        <button class="up" id="up" aria-label="Back to top">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 19V6M6 12l6-6 6 6" />
+            </svg>
+        </button>
+
+        <!-- template script: animations, panels, FAQ (sound is turned off) -->
+        <script src="templatemo-633-celadon-script.js"></script>
+
+        <!-- professor's libraries -->
+        <script src="https://code.jquery.com/jquery-latest.min.js"></script>
+        <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/busy-load/dist/app.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/dinoqqq/simple-popup@master/dist/jquery.simple-popup.min.js"></script>
+
+        <!-- visitor IP (professor's JSONP trick) -->
+        <script type="application/javascript">
+            var ip = "null";
+            function getIP(json) {
+                try {
+                    ip = json.ip;
+                } catch (e) {
+                    ip = "unknown";
+                }
+            }
+        </script>
+        <script type="application/javascript" src="https://jsonip.com?format=jsonp&callback=getIP"></script>
+
+        <!-- Copilab: visitor tracking + signup form (your Apps Script URL is inside) -->
+        <script src="copilab.js"></script>
+    </body>
+</html>

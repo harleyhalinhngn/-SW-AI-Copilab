@@ -1,0 +1,12 @@
+# secrets (Gemini API key)
+.env
+.env.*
+
+# Netlify local build/cache
+.netlify/
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
