@@ -13,12 +13,14 @@ import { SYSTEM_PROMPT } from "./coco-prompt.mjs";
 import { PROTOCOL_TEXT, DATA_SUMMARY } from "./coco-files.mjs";
 
 // Change the model here. If the first one fails (busy, quota, removed), the next one is tried.
-// Each model gets its own time limit; together they stay under Netlify's 10 s limit.
-// Live test (Dec 5): 3.8 Flash took over 6 s every time, Flash-Lite answered in 2-4 s.
-// So Flash-Lite goes first, and 3.8 Flash is only the backup.
+// Each model gets its own time limit; together they stay under the page's 15 s limit.
+// Live tests (Dec 5): 3.8 Flash took over 6 s every time, Flash-Lite answered in 2-5 s,
+// but the "compare and plot" question needed more than 5.5 s. Answers of up to 11 s
+// came back fine, so Netlify allows more than 10 s here.
+// "thinking" = how long the model reasons before answering (less = faster).
 const MODELS = [
-  { name: "gemini-3.5-flash-lite", timeoutMs: 5500 },
-  { name: "gemini-3.8-flash", timeoutMs: 4000 },
+  { name: "gemini-3.5-flash-lite", timeoutMs: 8500, thinking: "minimal" },
+  { name: "gemini-3.8-flash", timeoutMs: 5000, thinking: "low" },
 ];
 // Gemini counts its hidden "thinking" in this limit too, so it must be well above the
 // answer length (live test: 600 cut answers off mid-sentence). The prompt keeps answers short.
@@ -72,7 +74,7 @@ function reply(status, body) {
   });
 }
 
-async function callGemini({ name: model, timeoutMs }, system, contents, key) {
+async function callGemini({ name: model, timeoutMs, thinking }, system, contents, key) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -87,7 +89,7 @@ async function callGemini({ name: model, timeoutMs }, system, contents, key) {
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           temperature: 0.4,
           // "thinking" makes answers slower; short lab answers don't need much of it
-          thinkingConfig: { thinkingLevel: "low" },
+          thinkingConfig: { thinkingLevel: thinking },
         },
       }),
     });
