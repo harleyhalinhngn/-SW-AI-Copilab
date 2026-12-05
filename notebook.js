@@ -325,10 +325,22 @@
         "Add a results summary to my notebook."
     ];
     var log = $("cp-log");
+    /* tiny, safe formatter for Coco's replies: escape everything first, then allow
+       **bold**, *italic*, `code` and "- " bullets */
+    function simpleMarkdown(text) {
+        return esc(text)
+            .replace(/^[ \t]*[-*] /gm, "• ")
+            .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+            .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>")
+            .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
     function addMsg(cls, text) {
         var d = document.createElement("div");
         d.className = "msg " + cls;
-        d.textContent = text;          /* user text is never inserted as HTML */
+        if (cls === "coco") d.innerHTML = simpleMarkdown(text);
+        else d.textContent = text;     /* user text is never inserted as HTML */
         log.appendChild(d);
         log.scrollTop = log.scrollHeight;
     }

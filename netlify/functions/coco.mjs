@@ -9,11 +9,14 @@
 import { SYSTEM_PROMPT } from "./coco-prompt.mjs";
 
 // Change the model here. If the first one fails (busy, quota, removed), the next one is tried.
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+// Each model gets its own time limit; together they stay under Netlify's 10 s limit.
+const MODELS = [
+  { name: "gemini-3.8-flash", timeoutMs: 6000 },
+  { name: "gemini-3.5-flash-lite", timeoutMs: 3500 },
+];
 const MAX_OUTPUT_TOKENS = 600;   // keeps replies short (and the free quota alive)
 const MAX_MESSAGES = 10;         // only the last 10 chat messages are sent
 const MAX_CHARS = 2000;          // per message
-const TIMEOUT_MS = 9000;         // Netlify stops functions at 10 s, so give up a bit before
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 
@@ -24,9 +27,9 @@ function reply(status, body) {
   });
 }
 
-async function callGemini(model, contents, key) {
+async function callGemini({ name: model, timeoutMs }, contents, key) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(API + model + ":generateContent", {
       method: "POST",
@@ -35,7 +38,12 @@ async function callGemini(model, contents, key) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
-        generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS, temperature: 0.4 },
+        generationConfig: {
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          temperature: 0.4,
+          // "thinking" makes answers slower; short lab answers don't need much of it
+          thinkingConfig: { thinkingLevel: "low" },
+        },
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -48,7 +56,7 @@ async function callGemini(model, contents, key) {
     const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
     return text ? { ok: true, text } : { ok: false, status: 502 };
   } catch (err) {
-    console.error("Gemini", model, err.name === "AbortError" ? "timeout" : err.message);
+    console.error("Gemini", model, err.name === "AbortError" ? "timeout after " + timeoutMs + " ms" : err.message);
     return { ok: false, status: err.name === "AbortError" ? 504 : 502 };
   } finally {
     clearTimeout(timer);
@@ -78,8 +86,7 @@ export default async (req) => {
 
   for (const model of MODELS) {
     const r = await callGemini(model, contents, key);
-    if (r.ok) return reply(200, { type: "message", text: r.text });
-    if (r.status === 400 || r.status === 403) break;   // bad request or bad key: another model won't help
+    if (r.ok) return reply(200, { type: "message", text: r.text, model: model.name });
   }
   return reply(503, { type: "error", reason: "unavailable" });
 };
