@@ -32,7 +32,8 @@ const MAX_NOTES = 4000;          // the student's notes, as plain text
 // the special first request when the notebook opens ("Coco speaks first")
 const START_REQUEST =
   "(The student just opened this experiment. Speak first: greet them in one short line, " +
-  "summarize what is in the files in 2-3 sentences, and point out what needs attention " +
+  "summarize what is in the files in 2-3 sentences (only what the files actually say), " +
+  "and point out what needs attention " +
   "(the data has only positive tests; BU's positive rule differs from the CDC protocol's). " +
   "Under 90 words. Don't list next steps: the page shows suggestion buttons.)";
 

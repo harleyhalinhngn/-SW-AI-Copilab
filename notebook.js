@@ -352,7 +352,7 @@
     }
     function addMsg(cls, text) {
         var d = document.createElement("div");
-        d.className = "msg " + cls;
+        d.className = "msg m-" + cls;   /* "m-" prefix: copilab.css already uses .coco and .note */
         if (cls === "coco") d.innerHTML = simpleMarkdown(text);
         else d.textContent = text;     /* user text is never inserted as HTML */
         log.appendChild(d);
@@ -386,7 +386,7 @@
 
     function typingRow() {
         var d = document.createElement("div");
-        d.className = "msg coco typing";
+        d.className = "msg m-coco m-typing";
         d.setAttribute("aria-label", "Coco is typing");
         d.innerHTML = "<span></span><span></span><span></span>";
         log.appendChild(d);
@@ -446,7 +446,7 @@
     }
 
     /* ---- Coco speaks first ---- */
-    var OPENING_KEY = "copilab.exp4.opening.v1";
+    var OPENING_KEY = "copilab.exp4.opening.v2";
     var FALLBACK_HELLO = "Hi, I'm Coco! This experiment has 2 files: the CDC RT-PCR protocol and the Boston University Ct values. Ask me anything about RT-qPCR.";
     function showOpening(o) {
         addSources(addMsg("coco", o.text), o.sources);
