@@ -74,6 +74,11 @@
     }
     function num(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
 
+    /* ---------- event log (track.js); never sends what the student types ---------- */
+    function T(event, detail) {
+        try { if (window.CopilabTrack) window.CopilabTrack.track(event, detail); } catch (e) { }
+    }
+
     /* ---------- tabs ---------- */
     function showTab(name) {
         document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("on", t.dataset.tab === name); });
@@ -82,10 +87,10 @@
         if (name === "history") renderHistory();
     }
     document.querySelectorAll(".tab").forEach(function (t) {
-        t.addEventListener("click", function () { showTab(t.dataset.tab); });
+        t.addEventListener("click", function () { showTab(t.dataset.tab); T("tab_switch", t.dataset.tab); });
     });
     document.querySelectorAll(".ib-btn[data-go]").forEach(function (b) {
-        b.addEventListener("click", function () { showTab(b.dataset.go); });
+        b.addEventListener("click", function () { showTab(b.dataset.go); T("tab_switch", b.dataset.go); });
     });
 
     /* ---------- sidebar + linked files ---------- */
@@ -119,6 +124,7 @@
         if (!el) return;
         e.preventDefault();
         openFile(el.dataset.file, el.dataset.find);
+        T("file_open", el.dataset.file + (el.dataset.find ? " · chip" : ""));
     });
 
     /* ---------- file viewer (Data tab) ---------- */
@@ -399,9 +405,13 @@
         document.querySelectorAll("#cp-chips button, #cp-form button").forEach(function (b) { b.disabled = v; });
     }
 
-    /* q = what the chat shows; sendText (optional) = a longer version sent to Coco */
-    function ask(q, sendText) {
+    /* q = what the chat shows; sendText (optional) = a longer version sent to Coco;
+       kind = a short label for the event log (demo1-3, typed, explain, fix, option) */
+    function ask(q, sendText, kind) {
         if (busy || !q) return;
+        T("coco_chat", kind || "other");
+        var hint = log.querySelector(".cp-empty");
+        if (hint) hint.remove();
         addMsg("me", q);
         chat.push({ role: "user", text: sendText || q });
         setBusy(true);
@@ -739,7 +749,7 @@
         var row = el("div", "card-btns");
         var result = el("div", "card-result");
         var explain = btn("Explain first", "c-btn", function () {
-            ask("Explain this code first, please.", "Explain this code in simple words, a few lines at a time:\n```\n" + a.code + "\n```");
+            ask("Explain this code first, please.", "Explain this code in simple words, a few lines at a time:\n```\n" + a.code + "\n```", "explain");
         });
         row.appendChild(explain);
         if (a.language === "python") {
@@ -747,6 +757,7 @@
                 run.disabled = true;
                 run.textContent = "Running…";
                 addHistory("You approved and ran Coco's code");
+                T("code_approved", a.language);
                 result.innerHTML = "";
                 var status = el("p", "card-status", pyReady ? "Running the code…" : "Loading Python in your browser (first time takes ~10-20 s)…");
                 result.appendChild(status);
@@ -780,7 +791,7 @@
             box.appendChild(el("p", "card-status bad", "The code stopped with an error: " + lines[lines.length - 1]));
             if (res.out) box.appendChild(el("pre", "card-out", res.out));
             var fix = btn("Ask Coco to fix it", "c-btn", function () {
-                ask("The code didn't work. Can you fix it?", "I ran your code and got this error:\n" + res.err.slice(-1500) + "\nPlease fix the code.");
+                ask("The code didn't work. Can you fix it?", "I ran your code and got this error:\n" + res.err.slice(-1500) + "\nPlease fix the code.", "fix");
             });
             box.appendChild(fix);
             return;
@@ -799,6 +810,7 @@
         var row = el("div", "card-btns");
         var save = btn("Save to notebook", "c-btn go", function () {
             saveAnalysis(a, question, res);
+            T("notebook_accepted", "saved_result");
             save.disabled = true;
             save.textContent = "✓ Saved to notebook";
         });
@@ -902,6 +914,7 @@
         box.remove();
         saveNow();
         addHistory("You accepted Coco's suggestion “" + box.dataset.title + "”" + (edited ? " (edited)" : ""));
+        T("notebook_accepted", edited ? "suggestion_edited" : "suggestion");
     });
 
     /* ---------- question with answer buttons ---------- */
@@ -912,7 +925,7 @@
         a.options.forEach(function (o) {
             row.appendChild(btn(o, "c-btn", function () {
                 row.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
-                ask(o);
+                ask(o, null, "option");
             }));
         });
         card.appendChild(row);
@@ -973,6 +986,13 @@
         chat.push({ role: "coco", text: o.text });
     }
     function speakFirst() {
+        /* A/B test: the "quiet" half of visitors get no greeting, only a short hint.
+           Presenter mode always gets the greeting. */
+        var tr = window.CopilabTrack;
+        if (tr && tr.group === "quiet" && !tr.presenter()) {
+            log.appendChild(el("p", "cp-empty", "Ask Coco anything about this experiment, or try a button below."));
+            return;
+        }
         var cached = null;
         try { cached = JSON.parse(localStorage.getItem(OPENING_KEY)); } catch (e) { }
         if (cached && cached.text) { showOpening(cached); return; }
@@ -1001,11 +1021,11 @@
             setBusy(false);
         });
     }
-    DEMO_QUESTIONS.forEach(function (q) {
+    DEMO_QUESTIONS.forEach(function (q, i) {
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = q;
-        b.addEventListener("click", function () { ask(q); });
+        b.addEventListener("click", function () { ask(q, null, "demo" + (i + 1)); });
         $("cp-chips").appendChild(b);
     });
     $("cp-form").addEventListener("submit", function (e) {
@@ -1013,7 +1033,7 @@
         var q = $("cp-q").value.trim();
         if (!q) return;
         $("cp-q").value = "";
-        ask(q);
+        ask(q, null, "typed");
     });
 
     /* ---------- start ---------- */

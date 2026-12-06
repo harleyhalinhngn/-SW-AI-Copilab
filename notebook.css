@@ -392,3 +392,6 @@ body.resizing { cursor: col-resize; user-select: none; }
 .doc-body pre.out { background: color-mix(in srgb, var(--mint) 10%, white); color: var(--ink); }
 .nb-img { max-width: 100%; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
 @media (max-width: 1100px) { .cp-resize { display: none; } }
+
+/* A/B "quiet" group: a plain hint instead of Coco's greeting */
+.cp-empty { margin: auto 0; padding: 18px 8px; text-align: center; color: var(--ink-2); font-size: 13px; }
