@@ -437,6 +437,7 @@
                 actions.forEach(function (a) { memory += "\n" + showAction(a, q); });
                 chat.push({ role: "coco", text: memory.trim() });
             } else {
+                if (data && data.why) console.warn("Coco could not answer:", data.why);   /* for debugging */
                 throw new Error("no answer");
             }
         }).catch(function () {

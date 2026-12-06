@@ -24,10 +24,15 @@ import { PROTOCOL_TEXT, DATA_SUMMARY } from "./coco-files.mjs";
 // but the "compare and plot" question needed more than 5.5 s. Answers of up to 11 s
 // came back fine, so Netlify allows more than 10 s here.
 // "thinking" = how long the model reasons before answering (less = faster).
+// Dec 6: about 1 in 20 questions failed: Flash-Lite sometimes sends back a broken
+// answer in ~2 s, and then 3.8 Flash was too slow. A second try of Flash-Lite almost
+// always works, so it is tried twice. All tries share one time budget.
 const MODELS = [
   { name: "gemini-3.5-flash-lite", timeoutMs: 8500, thinking: "minimal" },
+  { name: "gemini-3.5-flash-lite", timeoutMs: 6000, thinking: "minimal" },
   { name: "gemini-3.8-flash", timeoutMs: 5000, thinking: "low" },
 ];
+const TOTAL_BUDGET_MS = 13500;   // the page gives up at 15 s
 // Gemini counts its hidden "thinking" in this limit too, so it must be well above the
 // answer length (live test: 600 cut answers off mid-sentence). The prompt keeps answers short.
 const MAX_OUTPUT_TOKENS = 2048;
@@ -155,7 +160,8 @@ function reply(status, body) {
   });
 }
 
-async function callGemini({ name: model, timeoutMs, thinking }, system, contents, key) {
+async function callGemini({ name: model, timeoutMs, thinking }, system, contents, key, budgetMs) {
+  timeoutMs = Math.min(timeoutMs, budgetMs);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -224,8 +230,11 @@ export default async (req) => {
   const system = buildSystem(notes);
 
   const why = [];   // short reason codes (no error text), to find out why Coco "rests"
+  const started = Date.now();
   for (const model of MODELS) {
-    const r = await callGemini(model, system, contents, key);
+    const left = TOTAL_BUDGET_MS - (Date.now() - started);
+    if (left < 1500) break;   // not enough time for another try
+    const r = await callGemini(model, system, contents, key, left);
     if (!r.ok) why.push(model.name.replace("gemini-", "") + ": " + r.why);
     if (r.ok) {
       const { text, sources } = splitSources(r.text);
