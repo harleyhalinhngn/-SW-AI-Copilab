@@ -11,7 +11,7 @@ body.nb-app {
     height: 100vh;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 64px 250px minmax(0, 1fr) 340px;
+    grid-template-columns: 64px 250px minmax(0, 1fr) var(--cp-w, 360px);
     font-family: 'Albert Sans', system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.55;
@@ -311,3 +311,84 @@ body.nb-app::after { display: none; }
 .msg.m-coco code { background: var(--mint-50); padding: 0 4px; border-radius: 4px; font-size: 13px; }
 .msg-src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .msg-src .fchip { border: 0; font-size: 12px; white-space: normal; text-align: left; }
+
+/* ---------- step 4-5: Coco's cards ---------- */
+.coco-panel { position: relative; }
+.cp-resize {
+    position: absolute; left: -4px; top: 0; bottom: 0; width: 8px;
+    cursor: col-resize; z-index: 5;
+}
+.cp-resize::after {
+    content: ""; position: absolute; left: 3px; top: 50%; width: 2px; height: 44px; margin-top: -22px;
+    border-radius: 2px; background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.cp-resize:hover::after, body.resizing .cp-resize::after { background: var(--lavender); }
+body.resizing { cursor: col-resize; user-select: none; }
+
+.msg.m-card {
+    align-self: stretch; max-width: none;
+    background: #fff;
+    border: 1px solid var(--lavender-200);
+    border-radius: 12px;
+    padding: 12px;
+}
+.card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.card-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--indigo); background: var(--lavender-200); border-radius: 6px; padding: 2px 8px; }
+.card-sub { font-size: 12px; color: var(--ink-2); }
+.card-x { margin-left: auto; border: 0; background: transparent; font-size: 16px; line-height: 1; padding: 4px 6px; border-radius: 6px; color: var(--ink-2); }
+.card-x:hover { background: var(--lavender-200); color: var(--ink); }
+.card-expl { margin: 0 0 8px; font-size: 13.5px; }
+.card-code, .card-out {
+    margin: 0 0 10px;
+    background: var(--ink); color: #fff;
+    border-radius: 8px; padding: 10px 12px;
+    font: 12px/1.5 ui-monospace, Consolas, monospace;
+    white-space: pre; overflow: auto; max-height: 260px;
+}
+.card-out { background: color-mix(in srgb, var(--mint) 10%, white); color: var(--ink); max-height: 200px; }
+.card-code.big { max-height: none; font-size: 14px; }
+.card-btns, .q-opts, .sug-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.c-btn {
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+}
+.c-btn:hover:not(:disabled) { background: var(--mint-50); }
+.c-btn.go { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.c-btn.go:hover:not(:disabled) { background: color-mix(in srgb, var(--indigo) 85%, black); }
+.c-btn.plain { border-color: transparent; color: var(--ink-2); }
+.c-btn:disabled { opacity: .6; cursor: default; }
+.card-result:not(:empty) { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--lavender-200); }
+.card-status { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.card-status.ok { color: var(--mint-700); font-weight: 600; }
+.card-status.bad { color: color-mix(in srgb, var(--pink) 60%, var(--ink)); font-weight: 600; }
+.card-imgwrap { position: relative; margin-bottom: 8px; }
+.card-imgwrap .card-x { position: absolute; top: 4px; right: 4px; background: #fff; box-shadow: var(--lift); }
+.card-img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); background: #fff; }
+
+/* big view */
+.big-ov { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--ink) 55%, transparent); display: grid; place-items: center; padding: 3vh 3vw; }
+.big-box { background: #fff; border-radius: 14px; width: min(1100px, 100%); max-height: 94vh; display: flex; flex-direction: column; box-shadow: var(--lift-hi); }
+.big-head { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.big-x { margin-left: auto; border: 0; background: transparent; font-size: 18px; padding: 4px 8px; border-radius: 8px; }
+.big-x:hover { background: var(--mint-50); }
+.big-body { padding: 16px; overflow: auto; }
+.big-img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; }
+
+/* notebook: Coco's suggestion box + accepted sections */
+.sug {
+    border: 1.5px dashed var(--lavender);
+    background: color-mix(in srgb, var(--lavender) 6%, white);
+    border-radius: 12px; padding: 14px 16px; margin: 0 0 18px;
+}
+.sug-tag { font-size: 12px; font-weight: 600; color: var(--indigo); margin: 0 0 4px !important; }
+.sug-title { font-weight: 700; font-size: 16px; margin: 0 0 6px !important; }
+.sug-why { font-size: 13px; color: var(--ink-2); }
+.sug-body.editing { outline: 2px solid var(--lavender-200); border-radius: 6px; padding: 4px 6px; background: #fff; }
+.added-label {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    color: var(--mint-700); background: var(--mint-100);
+    border-radius: 6px; padding: 2px 8px; margin-bottom: 8px !important;
+}
+.doc-body pre.out { background: color-mix(in srgb, var(--mint) 10%, white); color: var(--ink); }
+.nb-img { max-width: 100%; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+@media (max-width: 1100px) { .cp-resize { display: none; } }

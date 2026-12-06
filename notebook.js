@@ -399,10 +399,11 @@
         document.querySelectorAll("#cp-chips button, #cp-form button").forEach(function (b) { b.disabled = v; });
     }
 
-    function ask(q) {
+    /* q = what the chat shows; sendText (optional) = a longer version sent to Coco */
+    function ask(q, sendText) {
         if (busy || !q) return;
         addMsg("me", q);
-        chat.push({ role: "user", text: q });
+        chat.push({ role: "user", text: sendText || q });
         setBusy(true);
         var dots = typingRow();
 
@@ -428,9 +429,13 @@
             return r.json().catch(function () { return {}; });
         }).then(function (data) {
             dots.remove();
-            if (data && data.type === "message" && data.text) {
-                addSources(addMsg("coco", data.text), data.sources);
-                chat.push({ role: "coco", text: data.text });
+            var actions = (data && Array.isArray(data.actions)) ? data.actions : [];
+            if (data && data.type === "message" && (data.text || actions.length)) {
+                if (data.text) addSources(addMsg("coco", data.text), data.sources);
+                /* cards; each returns a short text so Coco remembers what it suggested */
+                var memory = data.text || "";
+                actions.forEach(function (a) { memory += "\n" + showAction(a, q); });
+                chat.push({ role: "coco", text: memory.trim() });
             } else {
                 throw new Error("no answer");
             }
@@ -444,6 +449,389 @@
             $("cp-q").focus();
         });
     }
+
+    /* =====================================================================
+       Step 4-5: Coco's cards
+       - code card: Explain first / Approve & run (Python runs in the browser
+         with Pyodide) / Save to notebook
+       - notebook edit box: Accept / Edit first / Reject
+       - question: answer buttons
+       Nothing runs and nothing changes in the notes until the student clicks.
+       ===================================================================== */
+    var USER_NAME = "Harley";
+    var PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+
+    function timeNow() {
+        return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+    }
+    function btn(label, cls, onClick) {
+        var b = el("button", cls, label);
+        b.type = "button";
+        b.addEventListener("click", onClick);
+        return b;
+    }
+    /* small markdown -> HTML for notebook text (escaped first, so it's safe) */
+    function mdToHtml(md) {
+        var out = [], list = false;
+        String(md).replace(/\r/g, "").split("\n").forEach(function (line) {
+            var t = line.trim();
+            var inline = function (x) {
+                return esc(x).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+                    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<i>$2</i>")
+                    .replace(/`([^`]+)`/g, "<code>$1</code>");
+            };
+            if (/^[-*] /.test(t)) {
+                if (!list) { out.push("<ul>"); list = true; }
+                out.push("<li>" + inline(t.slice(2)) + "</li>");
+                return;
+            }
+            if (list) { out.push("</ul>"); list = false; }
+            if (!t) return;
+            if (/^#{1,6} /.test(t)) out.push("<h3>" + inline(t.replace(/^#+ /, "")) + "</h3>");
+            else out.push("<p>" + inline(t) + "</p>");
+        });
+        if (list) out.push("</ul>");
+        return out.join("");
+    }
+
+    /* ---------- expand (big view) ---------- */
+    function openBig(node, title) {
+        var ov = el("div", "big-ov");
+        var box = el("div", "big-box");
+        var head = el("div", "big-head");
+        head.appendChild(el("b", "", title || "Coco"));
+        var close = btn("✕", "big-x", function () { ov.remove(); document.removeEventListener("keydown", onKey); });
+        close.setAttribute("aria-label", "Close");
+        head.appendChild(close);
+        box.appendChild(head);
+        var body = el("div", "big-body");
+        body.appendChild(node);
+        box.appendChild(body);
+        ov.appendChild(box);
+        ov.addEventListener("click", function (e) { if (e.target === ov) close.click(); });
+        function onKey(e) { if (e.key === "Escape") close.click(); }
+        document.addEventListener("keydown", onKey);
+        document.body.appendChild(ov);
+        close.focus();
+    }
+    function expandBtn(getNode, title) {
+        var b = btn("⤢", "card-x", function () { openBig(getNode(), title); });
+        b.title = "Open big";
+        b.setAttribute("aria-label", "Open big");
+        return b;
+    }
+
+    /* ---------- Python in the browser (Pyodide) ---------- */
+    var pyReady = null;   /* a Promise, created the first time it's needed */
+    function loadPython() {
+        if (pyReady) return pyReady;
+        pyReady = new Promise(function (resolve, reject) {
+            var sc = document.createElement("script");
+            sc.src = PYODIDE_URL + "pyodide.js";
+            sc.onload = resolve;
+            sc.onerror = reject;
+            document.head.appendChild(sc);
+        }).then(function () {
+            return window.loadPyodide({ indexURL: PYODIDE_URL });
+        }).then(function (py) {
+            return py.loadPackage(["pandas", "matplotlib"]).then(function () { return load("data"); }).then(function (csv) {
+                py.FS.writeFile("bu_ct_values.csv", csv);   /* the student's data, inside the browser only */
+                return py;
+            });
+        });
+        pyReady.catch(function () { pyReady = null; });   /* allow a retry after a network error */
+        return pyReady;
+    }
+    var PY_WRAPPER = [
+        "import sys, io, base64, warnings, traceback, matplotlib",
+        "matplotlib.use('Agg')",
+        "import matplotlib.pyplot as plt",
+        "plt.show = lambda *a, **k: None",
+        "plt.close('all')",
+        "_buf = io.StringIO()",
+        "_old = sys.stdout, sys.stderr",
+        "sys.stdout = sys.stderr = _buf",
+        "_err = None",
+        "try:",
+        "    with warnings.catch_warnings():",
+        "        warnings.simplefilter('ignore')",
+        "        exec(_user_code, {'__name__': '__main__'})",
+        "except Exception:",
+        "    _err = traceback.format_exc(limit=-2)",
+        "finally:",
+        "    sys.stdout, sys.stderr = _old",
+        "_imgs = []",
+        "for _n in plt.get_fignums():",
+        "    _b = io.BytesIO()",
+        "    plt.figure(_n).savefig(_b, format='png', dpi=110, bbox_inches='tight')",
+        "    _imgs.append(base64.b64encode(_b.getvalue()).decode())",
+        "plt.close('all')",
+        "{'out': _buf.getvalue()[-4000:], 'err': _err, 'imgs': _imgs[:4]}"
+    ].join("\n");
+    function runPython(code) {
+        return loadPython().then(function (py) {
+            return py.loadPackagesFromImports(code).catch(function () { }).then(function () {
+                py.FS.writeFile("bu_ct_values.csv", loaded.data);   /* fresh copy each run */
+                py.globals.set("_user_code", code);
+                var r = py.runPython(PY_WRAPPER);
+                var res = r.toJs({ dict_converter: Object.fromEntries });
+                r.destroy();
+                return res;
+            });
+        });
+    }
+
+    /* ---------- code card ---------- */
+    function codeCard(a, question) {
+        var card = el("div", "msg m-card");
+        var head = el("div", "card-head");
+        head.appendChild(el("span", "card-tag", a.language === "r" ? "R code" : "Python code"));
+        if (a.files_used && a.files_used.length) head.appendChild(el("span", "card-sub", "uses " + a.files_used.join(", ")));
+        head.appendChild(expandBtn(function () {
+            var c = el("div");
+            c.appendChild(el("p", "", a.explanation));
+            c.appendChild(el("pre", "card-code big", a.code));
+            return c;
+        }, (a.language === "r" ? "R" : "Python") + " code from Coco"));
+        card.appendChild(head);
+        if (a.explanation) card.appendChild(el("p", "card-expl", a.explanation));
+        card.appendChild(el("pre", "card-code", a.code));
+
+        var row = el("div", "card-btns");
+        var result = el("div", "card-result");
+        var explain = btn("Explain first", "c-btn", function () {
+            ask("Explain this code first, please.", "Explain this code in simple words, a few lines at a time:\n```\n" + a.code + "\n```");
+        });
+        row.appendChild(explain);
+        if (a.language === "python") {
+            var run = btn("Approve & run", "c-btn go", function () {
+                run.disabled = true;
+                run.textContent = "Running…";
+                addHistory("You approved and ran Coco's code");
+                result.innerHTML = "";
+                var status = el("p", "card-status", pyReady ? "Running the code…" : "Loading Python in your browser (first time takes ~10-20 s)…");
+                result.appendChild(status);
+                var started = Date.now();
+                runPython(a.code).then(function (res) {
+                    showResult(result, res, a, question, Date.now() - started);
+                    run.textContent = "Run again";
+                    run.disabled = false;
+                }).catch(function () {
+                    status.textContent = "Python couldn't load (network problem?). Please try again.";
+                    run.textContent = "Approve & run";
+                    run.disabled = false;
+                });
+            });
+            row.appendChild(run);
+            loadPython().catch(function () { });   /* start the download now; the code still waits for Approve */
+        } else {
+            row.appendChild(el("span", "card-sub", "R can't run in the browser yet. Ask Coco for Python to run it."));
+        }
+        card.appendChild(row);
+        card.appendChild(result);
+        log.appendChild(card);
+        log.scrollTop = log.scrollHeight;
+        return "[Coco proposed " + a.language + " code: " + a.explanation + "]\n```\n" + a.code + "\n```";
+    }
+
+    function showResult(box, res, a, question, ms) {
+        box.innerHTML = "";
+        if (res.err) {
+            var lines = String(res.err).trim().split("\n");
+            box.appendChild(el("p", "card-status bad", "The code stopped with an error: " + lines[lines.length - 1]));
+            if (res.out) box.appendChild(el("pre", "card-out", res.out));
+            var fix = btn("Ask Coco to fix it", "c-btn", function () {
+                ask("The code didn't work. Can you fix it?", "I ran your code and got this error:\n" + res.err.slice(-1500) + "\nPlease fix the code.");
+            });
+            box.appendChild(fix);
+            return;
+        }
+        box.appendChild(el("p", "card-status ok", "✓ Ran in " + (ms / 1000).toFixed(1) + " s, in your browser."));
+        if (res.out && res.out.trim()) box.appendChild(el("pre", "card-out", res.out.trim()));
+        (res.imgs || []).forEach(function (b64) {
+            var img = el("img", "card-img");
+            img.src = "data:image/png;base64," + b64;
+            img.alt = "Plot made by the code";
+            var wrap = el("div", "card-imgwrap");
+            wrap.appendChild(img);
+            wrap.appendChild(expandBtn(function () { var i = img.cloneNode(); i.className = "big-img"; return i; }, "Plot"));
+            box.appendChild(wrap);
+        });
+        var row = el("div", "card-btns");
+        var save = btn("Save to notebook", "c-btn go", function () {
+            saveAnalysis(a, question, res);
+            save.disabled = true;
+            save.textContent = "✓ Saved to notebook";
+        });
+        row.appendChild(save);
+        box.appendChild(row);
+        /* let Coco know the output, so follow-up questions (like a summary) can use real numbers */
+        chat.push({ role: "user", text: "[I ran the code. Output:]\n" + (res.out || "(no printed output)").slice(0, 1500) + ((res.imgs || []).length ? "\n[and it made " + res.imgs.length + " plot(s)]" : "") });
+        chat.push({ role: "coco", text: "Got it, I can see the output." });
+        log.scrollTop = log.scrollHeight;
+    }
+
+    /* the approved code + its result go into the notebook as a new section */
+    function saveAnalysis(a, question, res) {
+        var d = document.createElement("details");
+        d.open = true;
+        d.className = "coco-added";
+        var title = "Analysis: " + (question || "Coco's code").replace(/[.?!]+$/, "").slice(0, 70);
+        d.innerHTML =
+            "<summary>" + esc(title) + "</summary>" +
+            '<p class="added-label" contenteditable="false">Added by Coco · approved by ' + esc(USER_NAME) + " · " + esc(timeNow()) + "</p>" +
+            (a.explanation ? "<p>" + esc(a.explanation) + "</p>" : "") +
+            "<pre>" + esc(a.code) + "</pre>" +
+            (res.out && res.out.trim() ? '<pre class="out">' + esc(res.out.trim()) + "</pre>" : "") +
+            (res.imgs || []).map(function (b) { return '<p><img class="nb-img" alt="Plot" src="data:image/png;base64,' + b + '"></p>'; }).join("");
+        docBody.appendChild(d);
+        saveNow();
+        addHistory("You saved Coco's analysis to the notebook");
+        showTab("notes");
+        d.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* ---------- notebook edit box (lives inside the notes until you decide) ---------- */
+    function findSection(title) {
+        var t = String(title).trim().toLowerCase();
+        var hit = null;
+        docBody.querySelectorAll(":scope > details > summary").forEach(function (s) {
+            if (!hit && s.textContent.trim().toLowerCase() === t) hit = s.parentNode;
+        });
+        return hit;
+    }
+    function editSuggestion(a) {
+        var box = el("div", "sug");
+        box.setAttribute("contenteditable", "false");
+        box.dataset.action = a.action;
+        box.dataset.title = a.section_title;
+        var target = a.action === "replace_section" ? findSection(a.section_title) : null;
+        box.innerHTML =
+            '<p class="sug-tag">Coco suggests ' + (target ? "replacing this section" : "adding this section") + "</p>" +
+            '<p class="sug-title">' + esc(a.section_title) + "</p>" +
+            '<div class="sug-body">' + mdToHtml(a.content_markdown) + "</div>" +
+            (a.reason ? '<p class="sug-why">Why: ' + esc(a.reason) + "</p>" : "") +
+            '<div class="sug-btns"><button type="button" data-sug="accept" class="c-btn go">Accept</button>' +
+            '<button type="button" data-sug="edit" class="c-btn">Edit first</button>' +
+            '<button type="button" data-sug="reject" class="c-btn plain">Reject</button></div>';
+        if (target) target.after(box); else docBody.appendChild(box);
+        saveNow();
+        showTab("notes");
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        var note = el("div", "msg m-card");
+        note.appendChild(el("p", "card-expl", "✏️ I put a suggestion in your notebook: “" + a.section_title + "”. It changes nothing until you click Accept."));
+        note.appendChild(btn("Show it", "c-btn", function () { showTab("notes"); var s = docBody.querySelector(".sug"); if (s) s.scrollIntoView({ behavior: "smooth", block: "center" }); }));
+        log.appendChild(note);
+        log.scrollTop = log.scrollHeight;
+        return "[Coco suggested a notebook edit: " + a.action + " \"" + a.section_title + "\":\n" + a.content_markdown + "]";
+    }
+    /* one click handler for every suggestion box (also after a page reload) */
+    docBody.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-sug]");
+        if (!b) return;
+        e.preventDefault();
+        var box = b.closest(".sug");
+        var what = b.dataset.sug;
+        var body = box.querySelector(".sug-body");
+        if (what === "reject") {
+            box.remove();
+            saveNow();
+            addHistory("You rejected Coco's suggestion “" + box.dataset.title + "”");
+            return;
+        }
+        if (what === "edit") {
+            body.setAttribute("contenteditable", "true");
+            body.classList.add("editing");
+            body.focus();
+            b.remove();
+            box.querySelector('[data-sug="accept"]').textContent = "Accept my version";
+            return;
+        }
+        /* accept */
+        var edited = body.classList.contains("editing");
+        var d = document.createElement("details");
+        d.open = true;
+        d.className = "coco-added";
+        d.innerHTML = "<summary>" + esc(box.dataset.title) + "</summary>" +
+            '<p class="added-label" contenteditable="false">Added by Coco' + (edited ? ", edited by " + esc(USER_NAME) : "") +
+            " · approved by " + esc(USER_NAME) + " · " + esc(timeNow()) + "</p>";
+        body.removeAttribute("contenteditable");
+        Array.prototype.slice.call(body.childNodes).forEach(function (n) { d.appendChild(n); });
+        var old = box.dataset.action === "replace_section" ? findSection(box.dataset.title) : null;
+        if (old) old.replaceWith(d); else box.before(d);
+        box.remove();
+        saveNow();
+        addHistory("You accepted Coco's suggestion “" + box.dataset.title + "”" + (edited ? " (edited)" : ""));
+    });
+
+    /* ---------- question with answer buttons ---------- */
+    function questionCard(a) {
+        var card = el("div", "msg m-coco");
+        card.appendChild(el("div", "", a.question));
+        var row = el("div", "q-opts");
+        a.options.forEach(function (o) {
+            row.appendChild(btn(o, "c-btn", function () {
+                row.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+                ask(o);
+            }));
+        });
+        card.appendChild(row);
+        log.appendChild(card);
+        log.scrollTop = log.scrollHeight;
+        return "[Coco asked: " + a.question + " Options: " + a.options.join(" / ") + "]";
+    }
+
+    function showAction(a, question) {
+        if (a.type === "code") return codeCard(a, question);
+        if (a.type === "notebook_edit") return editSuggestion(a);
+        if (a.type === "question") return questionCard(a);
+        return "";
+    }
+
+    /* ---------- resizable Coco panel ---------- */
+    (function () {
+        var KEY = "copilab.cocoWidth";
+        var panel = document.querySelector(".coco-panel");
+        var handle = el("div", "cp-resize");
+        handle.title = "Drag to resize Coco · double-click to reset";
+        handle.setAttribute("role", "separator");
+        handle.setAttribute("aria-orientation", "vertical");
+        panel.appendChild(handle);
+        function setW(w) {
+            var max = Math.max(340, Math.round(window.innerWidth * 0.6));
+            w = Math.min(max, Math.max(300, Math.round(w)));
+            document.body.style.setProperty("--cp-w", w + "px");
+            return w;
+        }
+        var savedW = parseInt(localStorage.getItem(KEY) || "", 10);
+        if (savedW) setW(savedW);
+        handle.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            document.body.classList.add("resizing");
+            function move(ev) { setW(window.innerWidth - ev.clientX); }
+            function up() {
+                handle.removeEventListener("pointermove", move);
+                handle.removeEventListener("pointerup", up);
+                document.body.classList.remove("resizing");
+                var w = parseInt(getComputedStyle(document.body).getPropertyValue("--cp-w"), 10);
+                if (w) try { localStorage.setItem(KEY, w); } catch (er) { }
+            }
+            handle.addEventListener("pointermove", move);
+            handle.addEventListener("pointerup", up);
+        });
+        handle.addEventListener("dblclick", function () {
+            document.body.style.removeProperty("--cp-w");
+            try { localStorage.removeItem(KEY); } catch (er) { }
+        });
+    })();
 
     /* ---- Coco speaks first ---- */
     var OPENING_KEY = "copilab.exp4.opening.v2";
