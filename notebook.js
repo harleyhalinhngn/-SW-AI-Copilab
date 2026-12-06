@@ -407,16 +407,23 @@
         setBusy(true);
         var dots = typingRow();
 
-        if (location.protocol === "file:") {
-            /* opened by double-click: there is no server, so no Coco */
+        /* no live Coco here: opened by double-click (no server), or today's limit is used up */
+        var offline = location.protocol === "file:";
+        if (offline || !underLimit()) {
             setTimeout(function () {
                 dots.remove();
-                addMsg("note", "Coco only answers on the website (or with netlify dev). The rest of the notebook works here.");
-                chat.pop();
+                var why = offline
+                    ? "Coco only answers live on the website."
+                    : "You've used today's " + DAILY_LIMIT + " live Coco messages for this demo.";
+                if (!useSaved(q, why)) {
+                    chat.pop();
+                    addMsg("note", why + " Try one of the 3 suggestion buttons: they always work.");
+                }
                 setBusy(false);
             }, 500);
             return;
         }
+        countMessage();
 
         var ctrl = new AbortController();
         var timer = setTimeout(function () { ctrl.abort(); }, COCO_TIMEOUT);
@@ -428,27 +435,152 @@
         }).then(function (r) {
             return r.json().catch(function () { return {}; });
         }).then(function (data) {
-            dots.remove();
             var actions = (data && Array.isArray(data.actions)) ? data.actions : [];
             if (data && data.type === "message" && (data.text || actions.length)) {
-                if (data.text) addSources(addMsg("coco", data.text), data.sources);
-                /* cards; each returns a short text so Coco remembers what it suggested */
-                var memory = data.text || "";
-                actions.forEach(function (a) { memory += "\n" + showAction(a, q); });
-                chat.push({ role: "coco", text: memory.trim() });
+                dots.remove();
+                showReply(data, q);
             } else {
                 if (data && data.why) console.warn("Coco could not answer:", data.why);   /* for debugging */
                 throw new Error("no answer");
             }
         }).catch(function () {
             if (dots.parentNode) dots.remove();
+            if (useSaved(q, "Coco is resting, showing a saved answer.")) return;
             chat.pop();   /* forget the question so a retry starts clean */
-            addMsg("note", "Coco is resting right now. Please try again in a moment.");
+            addMsg("note", "Coco is resting right now. Please try again in a moment, or use one of the 3 suggestion buttons.");
         }).then(function () {
             clearTimeout(timer);
             setBusy(false);
             $("cp-q").focus();
         });
+    }
+
+    /* show one answer from Coco: text + source chips + cards */
+    function showReply(data, q) {
+        var actions = Array.isArray(data.actions) ? data.actions : [];
+        if (data.text) addSources(addMsg("coco", data.text), data.sources);
+        /* cards; each returns a short text so Coco remembers what it suggested */
+        var memory = data.text || "";
+        actions.forEach(function (a) { memory += "\n" + showAction(a, q); });
+        chat.push({ role: "coco", text: memory.trim() });
+    }
+
+    /* =====================================================================
+       Step 6: safety net
+       - a daily limit of live Coco messages per browser (protects the free quota);
+         open notebook.html?presenter once to switch the limit off in that browser
+       - saved answers for the 3 demo buttons, used when Gemini can't answer.
+         They contain no invented numbers: Q3's numbers are counted from the CSV here.
+       ===================================================================== */
+    var DAILY_LIMIT = 10;
+    var COUNT_KEY = "copilab.cocoCount";
+    var PRESENTER_KEY = "copilab.presenter";
+    try {
+        if (/[?&]presenter\b/.test(location.search)) localStorage.setItem(PRESENTER_KEY, "1");
+        if (/[?&]visitor\b/.test(location.search)) localStorage.removeItem(PRESENTER_KEY);
+    } catch (e) { }
+    function today() { return new Date().toISOString().slice(0, 10); }
+    function usage() {
+        try {
+            var u = JSON.parse(localStorage.getItem(COUNT_KEY));
+            if (u && u.day === today()) return u;
+        } catch (e) { }
+        return { day: today(), n: 0 };
+    }
+    function underLimit() {
+        try { if (localStorage.getItem(PRESENTER_KEY) === "1") return true; } catch (e) { }
+        return usage().n < DAILY_LIMIT;
+    }
+    function countMessage() {
+        var u = usage();
+        u.n++;
+        try { localStorage.setItem(COUNT_KEY, JSON.stringify(u)); } catch (e) { }
+    }
+
+    var SAVED_CODE = [
+        "import pandas as pd",
+        "import matplotlib.pyplot as plt",
+        "",
+        "# Load the BU data",
+        "df = pd.read_csv(\"bu_ct_values.csv\")",
+        "",
+        "# \"ND\" means not detected: turn it into an empty value",
+        "for col in [\"N1\", \"N2\"]:",
+        "    df[col] = pd.to_numeric(df[col], errors=\"coerce\")",
+        "",
+        "# Keep people whose symptom status is known",
+        "df = df[df[\"symptoms\"].isin([\"yes\", \"no\"])]",
+        "",
+        "# Median Ct per group (lower Ct = more virus)",
+        "print(df.groupby(\"symptoms\")[[\"N1\", \"N2\"]].median().round(1))",
+        "",
+        "# Box plots: N1 and N2 side by side",
+        "fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharey=True)",
+        "for ax, col in zip(axes, [\"N1\", \"N2\"]):",
+        "    df.boxplot(column=col, by=\"symptoms\", ax=ax, grid=False)",
+        "    ax.set_title(col + \" Ct\")",
+        "    ax.set_xlabel(\"Symptoms\")",
+        "axes[0].set_ylabel(\"Ct value (lower = more virus)\")",
+        "fig.suptitle(\"Ct values: with vs without symptoms\")",
+        "plt.tight_layout()"
+    ].join("\n");
+
+    function median(xs) {
+        var a = xs.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+    /* Q3: real numbers, counted from bu_ct_values.csv in the browser */
+    function savedSummary() {
+        var csv = parseCsv(loaded.data);
+        var h = csv.head, iS = h.indexOf("symptoms"), i1 = h.indexOf("N1"), i2 = h.indexOf("N2");
+        var g = { yes: { N1: [], N2: [] }, no: { N1: [], N2: [] } };
+        csv.rows.forEach(function (r) {
+            var grp = g[r[iS]];
+            if (!grp) return;
+            if (num(r[i1]) !== null) grp.N1.push(num(r[i1]));
+            if (num(r[i2]) !== null) grp.N2.push(num(r[i2]));
+        });
+        var n = csv.rows.length, ny = csv.rows.filter(function (r) { return r[iS] === "yes"; }).length,
+            nn = csv.rows.filter(function (r) { return r[iS] === "no"; }).length;
+        var f = function (x) { return x.toFixed(1); };
+        return [
+            "- Data: " + n.toLocaleString("en-US") + " positive tests from Boston University's screening (bu_ct_values.csv): " + ny + " people with symptoms, " + nn + " without.",
+            "- Median N1 Ct: **" + f(median(g.yes.N1)) + "** with symptoms vs **" + f(median(g.no.N1)) + "** without. Median N2 Ct: **" + f(median(g.yes.N2)) + "** vs **" + f(median(g.no.N2)) + "**.",
+            "- A lower Ct means more virus, so people with symptoms carried more virus. This matches the direction reported in the BU paper (Klapperich et al., 2022).",
+            "- Note: BU called a test positive if N1 **or** N2 had Ct under 40. The CDC protocol needs **all** targets, so the two rules are not the same."
+        ].join("\n");
+    }
+
+    function savedAnswer(q) {
+        var i = DEMO_QUESTIONS.indexOf(q);
+        if (i === 0) return {
+            text: "There are two rules here, and they are not the same:\n" +
+                "- **CDC protocol (Jan 2020):** a sample is positive only if **all** virus markers (N1, N2, N3) cross the threshold line. If only one or two do, the result is *inconclusive* and the sample is tested again. RP (the human control gene) should be positive at or before 35 cycles, and the run has 45 cycles.\n" +
+                "- **BU screening:** a sample was positive if **N1 or N2** had Ct under 40 (Klapperich et al., 2022). The BU data has no N3.\n" +
+                "In bu_ct_values.csv, 1,413 of the 1,633 positives have both N1 and N2 under 40. The rest were called positive with only one target.",
+            sources: [{ file: "protocol", section: "Interpreting Test Results" }, { file: "data", section: "" }],
+            actions: []
+        };
+        if (i === 1) return {
+            text: "This code compares N1 and N2 Ct values for people with and without symptoms, and draws box plots. Click **Approve & run** to run it in your browser.",
+            sources: [{ file: "data", section: "" }],
+            actions: [{ type: "code", language: "python", code: SAVED_CODE, explanation: "Median Ct per group, plus box plots of N1 and N2 for people with vs without symptoms.", files_used: ["bu_ct_values.csv"] }]
+        };
+        if (i === 2 && loaded.data) return {
+            text: "I wrote a results summary from the data. It's waiting in your notebook: accept, edit or reject it.",
+            sources: [{ file: "data", section: "" }],
+            actions: [{ type: "notebook_edit", action: "replace_section", section_title: "Part 3: Results", content_markdown: savedSummary(), reason: "You asked for a results summary." }]
+        };
+        return null;
+    }
+    /* show a saved answer if this is a demo question; returns false if there is none */
+    function useSaved(q, note) {
+        var data = savedAnswer(q);
+        if (!data) return false;
+        addMsg("note", note);
+        showReply(data, q);
+        return true;
     }
 
     /* =====================================================================
