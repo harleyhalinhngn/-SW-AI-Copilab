@@ -814,18 +814,17 @@
         if (savedW) setW(savedW);
         handle.addEventListener("pointerdown", function (e) {
             e.preventDefault();
-            handle.setPointerCapture(e.pointerId);
             document.body.classList.add("resizing");
             function move(ev) { setW(window.innerWidth - ev.clientX); }
             function up() {
-                handle.removeEventListener("pointermove", move);
-                handle.removeEventListener("pointerup", up);
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", up);
                 document.body.classList.remove("resizing");
                 var w = parseInt(getComputedStyle(document.body).getPropertyValue("--cp-w"), 10);
                 if (w) try { localStorage.setItem(KEY, w); } catch (er) { }
             }
-            handle.addEventListener("pointermove", move);
-            handle.addEventListener("pointerup", up);
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", up);
         });
         handle.addEventListener("dblclick", function () {
             document.body.style.removeProperty("--cp-w");
