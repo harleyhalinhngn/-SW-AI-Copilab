@@ -179,17 +179,20 @@ async function callGemini({ name: model, timeoutMs, thinking }, system, contents
     if (!res.ok) {
       // log the real error for you (Netlify > Logs), but never send it to the visitor
       console.error("Gemini", model, res.status, data && data.error && data.error.message);
-      return { ok: false, status: res.status };
+      return { ok: false, status: res.status, why: "http " + res.status };
     }
     const finish = data.candidates && data.candidates[0] && data.candidates[0].finishReason;
     if (finish && finish !== "STOP") console.warn("Gemini", model, "finishReason", finish);
     const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
     const actions = parts.filter((p) => p.functionCall).map((p) => toAction(p.functionCall)).filter(Boolean);
-    return text || actions.length ? { ok: true, text, actions } : { ok: false, status: 502 };
+    if (text || actions.length) return { ok: true, text, actions };
+    const calls = parts.filter((p) => p.functionCall).map((p) => p.functionCall.name).join(",");
+    console.warn("Gemini", model, "no usable answer", finish, calls);
+    return { ok: false, status: 502, why: "empty " + (finish || "?") + (calls ? " calls=" + calls : "") };
   } catch (err) {
     console.error("Gemini", model, err.name === "AbortError" ? "timeout after " + timeoutMs + " ms" : err.message);
-    return { ok: false, status: err.name === "AbortError" ? 504 : 502 };
+    return { ok: false, status: err.name === "AbortError" ? 504 : 502, why: err.name === "AbortError" ? "timeout" : "network" };
   } finally {
     clearTimeout(timer);
   }
@@ -220,14 +223,16 @@ export default async (req) => {
   const notes = typeof body.notes === "string" ? body.notes.slice(0, MAX_NOTES) : "";
   const system = buildSystem(notes);
 
+  const why = [];   // short reason codes (no error text), to find out why Coco "rests"
   for (const model of MODELS) {
     const r = await callGemini(model, system, contents, key);
+    if (!r.ok) why.push(model.name.replace("gemini-", "") + ": " + r.why);
     if (r.ok) {
       const { text, sources } = splitSources(r.text);
       return reply(200, { type: "message", text, sources, actions: r.actions, model: model.name });
     }
   }
-  return reply(503, { type: "error", reason: "unavailable" });
+  return reply(503, { type: "error", reason: "unavailable", why });
 };
 
 export const config = { path: "/api/coco" };
