@@ -1036,7 +1036,7 @@
             try {
                 var url = new URL(location.href);
                 url.searchParams.delete("q");
-                history.replaceState(null, "", url.pathname + url.search + url.hash);
+                window.history.replaceState(null, "", url.pathname + url.search + url.hash);   /* window.: this file has its own history() */
             } catch (e) { }
             ask(DEMO_QUESTIONS[i - 1], null, "demo" + i);
         }, 600);
