@@ -208,8 +208,8 @@ export default async (req) => {
   if (req.method !== "POST") return reply(405, { type: "error", reason: "method" });
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    console.error("GEMINI_API_KEY is not set");
+  if (!key || key === "your_key_here") {   // not set, or still the .env.example placeholder
+    console.error("GEMINI_API_KEY is not set (the page will show saved answers)");
     return reply(500, { type: "error", reason: "config" });
   }
 

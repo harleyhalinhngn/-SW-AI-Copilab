@@ -62,7 +62,7 @@
                         ▼               ▼            ▼
  ┌─────────────────────────┐  ┌──────────────────────────────┐
  │ Google Apps Script      │  │ Netlify Function             │
- │  Code.gs (doGet)        │  │  netlify/functions/coco.mjs  │
+ │  Code.gs (doGet)        │  │  netlify/functions/coco/     │
  │  events_doPost.gs       │  │  + system prompt             │
  │        │                │  │  + CDC protocol + CSV 요약   │
  │        ▼                │  │  + GEMINI_API_KEY (서버에만) │
@@ -129,8 +129,8 @@
 │   ├── cdc_protocol.txt       # PDF에서 추출한 text (Coco가 읽음)
 │   ├── bu_ct_values.csv       # BU Ct 데이터 (필요한 7개 column만)
 │   └── sample-files.js        # (생성됨) 위 두 파일의 브라우저용 복사본
-├── netlify/functions/
-│   ├── coco.mjs               # /api/coco: Gemini 호출, tool → card 변환, 재시도
+├── netlify/functions/coco/    # Netlify Function 1개 = /api/coco
+│   ├── coco.mjs               # 진입점: Gemini 호출, tool → card 변환, 재시도
 │   ├── coco-prompt.mjs        # Coco system prompt
 │   └── coco-files.mjs         # (생성됨) protocol text + CSV 요약
 ├── tools/
@@ -219,7 +219,7 @@ npm run dev                   # = npx netlify dev
 |---|---|---|---|
 | `GEMINI_API_KEY` | 선택 (없으면 saved answer만) | 로컬 `.env` / Netlify → Site configuration → Environment variables | Google AI Studio에서 발급한 Gemini API key. **서버(Netlify Function)에서만** 읽고, 브라우저 코드나 git에는 절대 넣지 않습니다. |
 
-Model 이름은 `netlify/functions/coco.mjs` 맨 위 `MODELS` 상수에서 바꿀 수 있습니다.
+Model 이름은 `netlify/functions/coco/coco.mjs` 맨 위 `MODELS` 상수에서 바꿀 수 있습니다.
 
 ---
 
