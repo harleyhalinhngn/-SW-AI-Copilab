@@ -1460,7 +1460,8 @@ a.mtag.live:hover { background: var(--mint) }
         border-right: 0;
         border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent)
     }
-    .nbp-label { width: 100% }
+    .nbp-label,
+    .nbp-file { width: 100% }
     .nbp-fact:first-of-type { margin-top: 0 }
     .nbp-qs { margin-left: 0 }
     .nbp-chat { padding: 16px }

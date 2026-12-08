@@ -1032,12 +1032,14 @@
         var m = /[?&]q=([123])\b/.exec(location.search);
         if (!m) return;
         var i = +m[1];
-        try {
-            var url = new URL(location.href);
-            url.searchParams.delete("q");
-            history.replaceState(null, "", url.pathname + url.search + url.hash);
-        } catch (e) { }
-        setTimeout(function () { ask(DEMO_QUESTIONS[i - 1], null, "demo" + i); }, 600);
+        setTimeout(function () {
+            try {
+                var url = new URL(location.href);
+                url.searchParams.delete("q");
+                history.replaceState(null, "", url.pathname + url.search + url.hash);
+            } catch (e) { }
+            ask(DEMO_QUESTIONS[i - 1], null, "demo" + i);
+        }, 600);
     }
     DEMO_QUESTIONS.forEach(function (q, i) {
         var b = document.createElement("button");
