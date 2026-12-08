@@ -985,18 +985,21 @@
         addSources(addMsg("coco", o.text), o.sources);
         chat.push({ role: "coco", text: o.text });
     }
-    function speakFirst() {
+    /* done() runs once the greeting is on screen (or skipped) */
+    function speakFirst(done) {
+        done = done || function () { };
         /* A/B test: the "quiet" half of visitors get no greeting, only a short hint.
            Presenter mode always gets the greeting. */
         var tr = window.CopilabTrack;
         if (tr && tr.group === "quiet" && !tr.presenter()) {
             log.appendChild(el("p", "cp-empty", "Ask Coco anything about this experiment, or try a button below."));
+            done();
             return;
         }
         var cached = null;
         try { cached = JSON.parse(localStorage.getItem(OPENING_KEY)); } catch (e) { }
-        if (cached && cached.text) { showOpening(cached); return; }
-        if (location.protocol === "file:") { addMsg("coco", FALLBACK_HELLO); return; }
+        if (cached && cached.text) { showOpening(cached); done(); return; }
+        if (location.protocol === "file:") { addMsg("coco", FALLBACK_HELLO); done(); return; }
 
         setBusy(true);
         var dots = typingRow();
@@ -1019,7 +1022,22 @@
         }).then(function () {
             clearTimeout(timer);
             setBusy(false);
+            done();
         });
+    }
+
+    /* notebook.html?q=1 / 2 / 3 (links on the landing page): ask that demo question
+       right after the greeting, then take ?q off the address so a reload doesn't ask again */
+    function askFromLink() {
+        var m = /[?&]q=([123])\b/.exec(location.search);
+        if (!m) return;
+        var i = +m[1];
+        try {
+            var url = new URL(location.href);
+            url.searchParams.delete("q");
+            history.replaceState(null, "", url.pathname + url.search + url.hash);
+        } catch (e) { }
+        setTimeout(function () { ask(DEMO_QUESTIONS[i - 1], null, "demo" + i); }, 600);
     }
     DEMO_QUESTIONS.forEach(function (q, i) {
         var b = document.createElement("button");
@@ -1037,7 +1055,7 @@
     });
 
     /* ---------- start ---------- */
-    speakFirst();
+    speakFirst(askFromLink);
     renderFileLists();
     openFile("data");     /* pre-load the data so the Data tab is ready... */
     showTab("notes");     /* ...but open on the Notes tab */

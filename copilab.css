@@ -1264,3 +1264,204 @@ pre.code {
     margin-top: 36px;
     text-align: center
 }
+
+/* =============================================================
+   NOTEBOOK FIRST (Dec 2026): header button, hero badge, preview card
+   ============================================================= */
+/* highlighted "Open the notebook" in the header and the phone menu */
+.nav a.nav-hi,
+.drawer a.nav-hi {
+    color: var(--ink);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--lavender) 22%, white);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lavender) 55%, white)
+}
+.nav a.nav-hi:hover,
+.drawer a.nav-hi:hover {
+    background: color-mix(in srgb, var(--lavender) 34%, white)
+}
+
+/* "New · Coco is live" badge above the title */
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 99px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    background: #fff;
+    box-shadow: var(--lift), var(--lip)
+}
+.live-badge b {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--indigo)
+}
+.live-badge:hover { box-shadow: var(--lift-hi), var(--lip) }
+
+.acts-note {
+    margin-top: 10px;
+    font-size: .85rem;
+    color: var(--ink-2)
+}
+
+/* the small browser window with the notebook in it */
+.nb-preview {
+    max-width: 900px;
+    margin: 48px auto 0;
+    border-radius: 18px;
+    overflow: hidden;
+    text-align: left;
+    background: #fff;
+    box-shadow: var(--lift-hi), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent)
+}
+.nbp-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    background: var(--ink)
+}
+.nbp-bar i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, #fff 30%, transparent) }
+.nbp-bar i:nth-child(1) { background: var(--pink, #F4A7B9) }
+.nbp-bar i:nth-child(2) { background: var(--lavender) }
+.nbp-bar i:nth-child(3) { background: var(--mint) }
+.nbp-url {
+    flex: 1;
+    margin-left: 10px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: .78rem;
+    color: color-mix(in srgb, #fff 75%, transparent);
+    background: color-mix(in srgb, #fff 10%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+.nbp-body {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr)
+}
+.nbp-files {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 16px;
+    background: var(--mint-50);
+    border-right: 1px solid color-mix(in srgb, var(--ink) 7%, transparent)
+}
+.nbp-label {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2)
+}
+.nbp-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--ink)
+}
+.nbp-file i {
+    flex: none;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-style: normal;
+    font-size: .62rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--lavender-200)
+}
+.nbp-file i.csv { background: var(--mint-300) }
+.nbp-fact {
+    font-size: .8rem;
+    color: var(--ink-2)
+}
+.nbp-fact:first-of-type { margin-top: 6px }
+.nbp-fact b { color: var(--ink) }
+.nbp-chat { padding: 18px 20px 20px }
+.nbp-coco {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start
+}
+.nbp-coco img {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--lavender)
+}
+.nbp-coco p {
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: 4px 14px 14px 14px;
+    font-size: .9rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--mint-50);
+    border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent)
+}
+.nbp-qs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0 0 44px
+}
+.nbp-qs a {
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: .86rem;
+    font-weight: 600;
+    color: var(--indigo);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--lavender) 12%, white);
+    border: 1px solid color-mix(in srgb, var(--lavender) 40%, white);
+    transition: background .2s, transform .2s
+}
+.nbp-qs a:hover {
+    background: color-mix(in srgb, var(--lavender) 24%, white);
+    transform: translateX(3px)
+}
+
+/* feature panel tags: "Live now · Try it" is a link, "Coming soon" is not */
+a.mtag.live {
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--mint-300);
+    letter-spacing: .06em
+}
+a.mtag.live:hover { background: var(--mint) }
+.mtag.soon { color: var(--ink-2) }
+
+@media (max-width:900px) {
+    .live-badge { margin-left: auto; margin-right: auto }
+    .acts-note { text-align: center }
+    .nb-preview { margin-top: 32px }
+}
+@media (max-width:640px) {
+    .nbp-body { grid-template-columns: 1fr }
+    .nbp-files {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        border-right: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent)
+    }
+    .nbp-label { width: 100% }
+    .nbp-fact:first-of-type { margin-top: 0 }
+    .nbp-qs { margin-left: 0 }
+    .nbp-chat { padding: 16px }
+}

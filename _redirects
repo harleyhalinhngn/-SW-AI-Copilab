@@ -1,0 +1,3 @@
+# old guided demo page -> the real notebook
+/demo.html  /notebook.html  301
+/demo       /notebook.html  301

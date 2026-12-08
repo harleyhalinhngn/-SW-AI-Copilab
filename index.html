@@ -44,8 +44,7 @@
                 <nav class="nav">
                     <a href="#fixes">Why Copilab</a>
                     <a href="#features">What is Copilab</a>
-                    <a href="demo.html">Try Coco</a>
-                    <a href="notebook.html">Notebook</a>
+                    <a class="nav-hi" href="notebook.html" data-cta="header">Open the notebook</a>
                     <a href="#faq">Ask Coco</a>
                 </nav>
                 <a class="btn solid" href="#start">Get early access</a>
@@ -63,8 +62,7 @@
             <span class="dtag">Menu</span>
             <a href="#fixes">Why Copilab</a>
             <a href="#features">What is Copilab</a>
-            <a href="demo.html">Try Coco</a>
-            <a href="notebook.html">Notebook</a>
+            <a class="nav-hi" href="notebook.html" data-cta="header">Open the notebook &rarr;</a>
             <a href="#faq">Ask Coco</a>
             <a class="btn solid" href="#start">Get early access</a>
         </aside>
@@ -75,19 +73,50 @@
                 <div class="shell">
                     <div class="hero-grid">
                         <div class="hero-text">
+                            <a class="live-badge rv" href="notebook.html" data-cta="hero_badge"><b>New</b> Coco is live on real CDC data</a>
                             <p class="intro rv">Introducing</p>
                             <h1 class="rv d1">Copilab!</h1>
                             <p class="kicker rv d2">Struggling with lab experiments and assignments?</p>
                             <p class="sub rv d2">The digital lab notebook where Coco, your AI assistant, guides you from protocol to results.</p>
                             <div class="acts rv d3">
-                                <a class="btn solid" href="#start">Get early access</a>
-                                <a class="btn" href="#features">Meet Coco</a>
+                                <a class="btn solid" href="notebook.html" data-cta="hero_button">Open the notebook &rarr;</a>
+                                <a class="btn" href="#start" data-cta="hero_early_access">Get early access</a>
                             </div>
+                            <p class="acts-note rv d3">No signup. Takes 1 minute.</p>
                         </div>
                         <figure class="coco coco-hero rv d2">
                             <img src="img/coco-hero.png" alt="Coco, the Copilab AI assistant" onerror="this.parentNode.classList.add('missing')">
                             <figcaption>Coco<small>coco-hero.png (big, transparent PNG)</small></figcaption>
                         </figure>
+                    </div>
+
+                    <!-- notebook preview: a small browser window. All numbers are counted from data/bu_ct_values.csv -->
+                    <div class="nb-preview rv d3">
+                        <div class="nbp-bar" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                            <span class="nbp-url">copilab · Exp 4 · SARS-CoV-2 RT-qPCR</span>
+                        </div>
+                        <div class="nbp-body">
+                            <div class="nbp-files">
+                                <span class="nbp-label">Files</span>
+                                <span class="nbp-file"><i class="pdf">PDF</i>CDC RT-PCR protocol (Jan 2020)</span>
+                                <span class="nbp-file"><i class="csv">CSV</i>bu_ct_values.csv</span>
+                                <span class="nbp-fact"><b>1,633</b> positive tests</span>
+                                <span class="nbp-fact"><b>3,065</b> Ct values (N1 + N2)</span>
+                                <span class="nbp-fact"><b>1,272</b> with symptoms · <b>358</b> without</span>
+                            </div>
+                            <div class="nbp-chat">
+                                <div class="nbp-coco">
+                                    <img src="img/coco-avatar.png" alt="" onerror="this.style.visibility='hidden'">
+                                    <p>Hi, I'm Coco! I read your 2 files: the CDC protocol and 1,633 positive tests from Boston University. Heads up: BU and the CDC decide "positive" in different ways. What should we look at first?</p>
+                                </div>
+                                <div class="nbp-qs">
+                                    <a href="notebook.html?q=1" data-cta="preview_q1">How do I decide if a sample is positive? &rarr;</a>
+                                    <a href="notebook.html?q=2" data-cta="preview_q2">Compare Ct values between symptomatic and asymptomatic people and plot them. &rarr;</a>
+                                    <a href="notebook.html?q=3" data-cta="preview_q3">Add a results summary to my notebook. &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- student problems floating around Coco (decorative) -->
@@ -200,7 +229,7 @@
                                     </div>
                                     <div class="bvis" aria-hidden="true">
                                         <div class="mock">
-                                            <span class="mtag">Concept preview</span>
+                                            <a class="mtag live" href="notebook.html" data-cta="feature_panel">Live now · Try it &rarr;</a>
                                             <div class="mfiles"><span class="mfile"><i></i>Lab3_miniprep_protocol.pdf</span><span class="mfile"><i class="csv"></i>nanodrop_results.csv</span></div>
                                             <div class="msg me">My plasmid yield is only 18 ng/µL. Did I do something wrong?</div>
                                             <div class="msg-row">
@@ -240,7 +269,7 @@
                                     </div>
                                     <div class="bvis" aria-hidden="true">
                                         <div class="mock">
-                                            <span class="mtag">Concept preview</span>
+                                            <a class="mtag live" href="notebook.html" data-cta="feature_panel">Live now · Try it &rarr;</a>
                                             <div class="msg me">Make a fold-change bar chart from my qPCR data.</div>
 <pre class="code"><span class="c"># qPCR fold change (ΔΔCt method)</span>
 d &lt;- <span class="k">read.csv</span>(<span class="s">"qpcr_ct.csv"</span>)
@@ -295,7 +324,7 @@ d$fold &lt;- 2^-(d$dCt - ctrl)</pre>
                                     </div>
                                     <div class="bvis" aria-hidden="true">
                                         <div class="mock">
-                                            <span class="mtag">Concept preview</span>
+                                            <span class="mtag soon">Coming soon</span>
                                             <div class="mseq">MKTAYIAKQRQISFVKSHFSRQLEERA<b>L</b>GLIEVQAPILSRVGDGTQDNLSGAEKAVQ</div>
                                             <div class="mfold">
                                                 <svg viewBox="0 0 320 166" role="img" aria-label="Predicted protein structure: two alpha helices, a three-strand beta sheet, and a mutation marked on the first helix">
@@ -341,8 +370,8 @@ d$fold &lt;- 2^-(d$dCt - ctrl)</pre>
                     </div>
                 </div>
                 <div class="shell try-demo rv">
-                    <a class="btn solid" href="demo.html">Try the Coco demo &rarr;</a>
-                    <p class="note">Watch Coco work through one real experiment, step by step.</p>
+                    <a class="btn solid" href="notebook.html" data-cta="feature_panel">Open the notebook &rarr;</a>
+                    <p class="note">Try Coco on a real experiment: the CDC protocol and real Boston University test data.</p>
                 </div>
             </section>
 
@@ -398,7 +427,7 @@ d$fold &lt;- 2^-(d$dCt - ctrl)</pre>
                             </div>
                             <div class="qb">
                                 <div>
-                                    <p>I'm still being built! Leave your email below and you'll be one of the first to try me.</p>
+                                    <p>Right now! You can <a href="notebook.html" data-cta="faq">try the demo notebook</a> today: a real COVID-19 RT-qPCR experiment, no signup. To use me on your own experiments, <a href="#start">join early access</a> below and you'll be one of the first.</p>
                                 </div>
                             </div>
                         </div>

@@ -5,9 +5,10 @@ Class project (SW-AI business course, Yonsei). The full plan is in `CLAUDE.md`.
 
 ## Pages
 - `index.html`: landing page
-- `demo.html`: guided "Try Coco" demo (pre-written answers)
+- `demo.html` was removed (Dec 2026); `_redirects` sends old links to the notebook
+- `track.js`: event log to the Google Sheet (see `tools/apps-script-events.gs`)
 - `notebook.html`: the notebook with the sample experiment (SARS-CoV-2 RT-qPCR)
-  and the live Coco chat
+  and the live Coco chat. `notebook.html?q=1` (2, 3) asks that demo question after the greeting
 
 ## How Coco works
 ```

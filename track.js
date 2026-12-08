@@ -108,6 +108,12 @@
     });
     window.addEventListener("pagehide", flushTime);
 
+    /* ---------- landing page buttons and links: <a data-cta="hero_button"> ---------- */
+    document.addEventListener("click", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-cta]") : null;
+        if (el) track("cta_click", el.getAttribute("data-cta"));
+    }, true);
+
     window.CopilabTrack = { track: track, group: GROUP, visitorId: VID, presenter: presenter };
 })();
 
