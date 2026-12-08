@@ -7,8 +7,12 @@
 - **Live site**: https://copilab-cocothehero.netlify.app/
 - **Notebook (데모 실험)**: https://copilab-cocothehero.netlify.app/notebook.html
 
-![Notebook page](docs/notebook-mockup.png)
-<sub>Notebook 화면 디자인 (왼쪽부터 icon bar · 파일 sidebar · notebook entry · Coco 채팅 panel)</sub>
+| Landing page | Notebook + Coco |
+|---|---|
+| ![Landing page](docs/screenshots/landing.jpg) | ![Notebook](docs/screenshots/notebook.jpg) |
+
+<sub>Notebook: 왼쪽부터 icon bar · 파일 sidebar · notebook entry (Notes / Linked files / Data / History) · Coco 채팅 panel.
+디자인 mockup은 `docs/notebook-mockup.png`.</sub>
 
 ---
 
@@ -141,6 +145,7 @@
 │   ├── xyz_dashboard.gs       # 중간: 가입률 XyZ 검정 dashboard
 │   └── xyz_notebook_dashboard.gs # 기말: notebook XyZ 검정 dashboard
 └── docs/
+    ├── screenshots/           # README용 화면 캡처
     └── notebook-mockup.png    # notebook 디자인 mockup
 ```
 
