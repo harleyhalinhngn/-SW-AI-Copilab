@@ -1,7 +1,7 @@
 # Copilab
 
 A digital lab notebook with **Coco**, an AI lab assistant for bio students.
-Class project (SW-AI business course, Yonsei). The full plan is in `CLAUDE.md`.
+Class project (SW-AI business course, Yonsei).
 
 ## Pages
 - `index.html`: landing page
