@@ -11,9 +11,10 @@
    - We NEVER log what people type. "detail" is only a short label we choose.
    - No tracking when presenter mode is on (?presenter), when the page is opened
      from a file, on localhost, or on Netlify preview links (dev--...).
-     Add ?tracktest to a preview link to test it; those rows get utm = "test".
+     Add ?tracktest to a localhost or preview link to test it; those rows get utm = "test".
    ===================================================================== */
 (function () {
+    /* same Apps Script /exec URL as ADDR_SCRIPT in js/copilab.js */
     var TRACK_URL = "https://script.google.com/macros/s/AKfycbzvkrxDJt4FnqHQ9vWYrqw24y0rm9rTe4t6iQ5BNFWmmfpB6TrDVezuLoDyhjjEjFs/exec";
     var PRESENTER_KEY = "copilab.presenter";
 
@@ -74,7 +75,7 @@
         if (presenter()) return false;
         if (location.protocol === "file:") return false;
         var h = location.hostname;
-        if (h === "localhost" || h === "127.0.0.1") return false;
+        if ((h === "localhost" || h === "127.0.0.1") && !testing) return false;
         if (h.indexOf("--") !== -1 && !testing) return false;   /* Netlify preview / branch links */
         return true;
     }

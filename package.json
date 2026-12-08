@@ -1,0 +1,16 @@
+{
+  "name": "copilab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Copilab: a digital lab notebook with Coco, an AI lab assistant (Gemini) for bio students",
+  "scripts": {
+    "dev": "netlify dev",
+    "sample-data": "python3 tools/make_sample_js.py"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.23.1"
+  }
+}

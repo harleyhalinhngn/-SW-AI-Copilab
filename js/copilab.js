@@ -1,4 +1,13 @@
+/* Google Apps Script web app (/exec URL) that writes rows into the Google Sheet.
+   To use your own Sheet, paste your /exec URL here AND in js/track.js (see README.md). */
 var ADDR_SCRIPT = "https://script.google.com/macros/s/AKfycbzvkrxDJt4FnqHQ9vWYrqw24y0rm9rTe4t6iQ5BNFWmmfpB6TrDVezuLoDyhjjEjFs/exec";
+
+/* Local runs (netlify dev, localhost) don't write to the Sheet, so testing never mixes with real
+   visitors. Add ?sheet to the address (e.g. http://localhost:8888/?sheet) to send rows anyway. */
+if ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) &&
+    !/[?&]sheet\b/.test(location.search)) {
+    ADDR_SCRIPT = "";
+}
 
 
 /* ---------- device (mobile or desktop) ---------- */

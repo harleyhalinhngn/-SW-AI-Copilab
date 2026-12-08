@@ -1,17 +1,11 @@
 /* =====================================================================
-   Copilab event log: paste this at the BOTTOM of your existing Apps Script
-   (the one behind the /exec URL in copilab.js). Don't change your doGet.
+   Copilab event log (doPost). Same Apps Script project as Code.gs.
+   js/track.js sends one event per call with navigator.sendBeacon (POST):
+     ?action=event&data={visitor_id, session_id, time, page, event, detail, device, utm, group}
+   Each event becomes one row in the "events" tab.
 
-   1. Paste, then click Save.
-   2. Pick "setupEventsTab" in the function menu at the top, click Run once.
-      It makes the "events" tab with the right headers. (If it asks for
-      permission, allow it: it's your own script and your own sheet.)
-   3. Deploy > Manage deployments > pencil icon > Version: "New version" > Deploy.
-      Use "Manage deployments", NOT "New deployment", so the /exec URL stays the same.
-
-   If you already have a function called doPost, tell Claude before pasting.
-   If your script is not attached to the sheet (it uses openById), change
-   getSheet_() below to use your sheet ID, the same way your insert code does.
+   Setup: run setupEventsTab() once (creates the tab + headers), then
+   Deploy > Manage deployments > edit > Version: New version (keeps the /exec URL).
    ===================================================================== */
 
 var EVENT_HEADERS = ["visitor_id", "session_id", "time", "page", "event", "detail", "device", "utm", "group"];

@@ -1,5 +1,12 @@
 # Netlify settings for Copilab.
-# The site is plain HTML (no build step); functions live in netlify/functions.
+# The site is plain HTML/CSS/JS (no build step); the Coco backend is one
+# serverless function in netlify/functions.
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# `netlify dev` (npm run dev): serve the static files + the function on http://localhost:8888
+[dev]
+  framework = "#static"
+  publish = "."
+  port = 8888

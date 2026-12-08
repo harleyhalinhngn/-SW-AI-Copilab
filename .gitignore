@@ -1,6 +1,7 @@
 # secrets (Gemini API key)
 .env
 .env.*
+!.env.example
 
 # Netlify local build/cache
 .netlify/
@@ -13,3 +14,6 @@ desktop.ini
 
 # original BU file has extra demographic columns; the site uses data/bu_ct_values.csv
 data/CT STUDY DATA FOR FIGSHARE*.csv
+
+# my private notes for Claude Code (kept locally, not shared)
+CLAUDE.md
