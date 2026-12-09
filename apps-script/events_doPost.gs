@@ -10,7 +10,8 @@
 
 var EVENT_HEADERS = ["visitor_id", "session_id", "time", "page", "event", "detail", "device", "utm", "group"];
 var EVENT_NAMES = ["landing_view", "notebook_open", "demo_open", "coco_chat", "code_approved",
-                   "notebook_accepted", "file_open", "tab_switch", "time_on_page", "cta_click"];
+                   "notebook_accepted", "file_open", "tab_switch", "time_on_page", "cta_click",
+                   "protein_preview", "protein_notify"];
 
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
