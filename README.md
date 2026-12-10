@@ -25,11 +25,12 @@ npm run dev               # = netlify dev
 - Live AI 답변을 보려면 `.env`의 `GEMINI_API_KEY=`에 Gemini key를 넣고 다시 실행하세요 (무료 발급: https://aistudio.google.com/apikey).
 - Netlify 로그인은 필요 없습니다. 첫 실행은 Netlify CLI 준비로 1~2분 걸릴 수 있습니다.
 
-## 테스트 방법 (오른쪽 Coco panel의 버튼 3개)
+## 테스트 방법 (오른쪽 Coco panel의 버튼 3개 + preview 1개)
 
 1. **How do I decide if a sample is positive?** → CDC protocol 기준 설명 + 출처 chip
-2. **Compare Ct values … and plot them.** → code card → **Approve & run** → 브라우저에서 Python 실행, box plot 표시 (처음엔 10~20초)
+2. **Compare Ct values … Is the difference significant?** → code card → **Approve & run** → 브라우저에서 Python 실행, box plot + Mann-Whitney U test (scipy) p-value (처음엔 10~20초)
 3. **Add a results summary to my notebook.** → 점선 제안 박스 → **Accept** → 노트에 "approved by" 라벨과 함께 추가
+4. **🔒 Preview: Why did the Alpha variant spread faster?** → Protein Discovery (coming soon) 미리보기: 미리 써 둔 예시 (Gemini 호출 없음, 구조 예측 아님)
 
 ## 더 보기
 

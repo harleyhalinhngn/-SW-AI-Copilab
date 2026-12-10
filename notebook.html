@@ -30,6 +30,12 @@
         <button class="ib-btn" data-go="data" title="Data" aria-label="Data">
             <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
         </button>
+        <!-- locked: opens the pre-written Protein Discovery preview (js/protein-preview.js) -->
+        <button class="ib-btn ib-locked" type="button" id="ib-protein" title="Protein Discovery · Coming soon" aria-label="Protein Discovery, coming soon (preview)">
+            <svg viewBox="0 0 24 24"><path d="M7 3c0 4 10 5 10 9s-10 5-10 9M17 3c0 4-10 5-10 9s10 5 10 9M8 7h8M8 17h8" /></svg>
+            <span class="ib-lock" aria-hidden="true">🔒</span>
+            <span class="ib-tip">Protein Discovery<br><small>Coming soon</small></span>
+        </button>
         <span class="ib-space"></span>
         <a class="ib-btn" href="index.html" title="Back to the Copilab home page" aria-label="Copilab home">
             <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>
@@ -101,7 +107,7 @@
                         <summary>Part 2: Questions</summary>
                         <ul>
                             <li>The CDC protocol and the BU program may use different rules for "positive". What is the difference?</li>
-                            <li>Do people with symptoms have lower Ct values (more virus) than people without symptoms?</li>
+                            <li>Do people with symptoms have lower Ct values (more virus) than people without symptoms? Is the difference significant?</li>
                         </ul>
                     </details>
 
@@ -156,6 +162,7 @@
 
     <script src="data/sample-files.js"></script>
     <script src="js/track.js"></script>
+    <script src="js/protein-preview.js"></script>
     <script src="js/notebook.js"></script>
 </body>
 </html>

@@ -104,7 +104,7 @@
 | Frontend | HTML, CSS, vanilla JavaScript (framework 없음), 랜딩은 TemplateMo *Celadon* template 기반 |
 | Backend | **Netlify Functions** (Node.js, ESM `.mjs`), Netlify CLI (`netlify dev`) |
 | LLM | **Google Gemini API** (free tier) – `gemini-3.5-flash-lite` 우선, `gemini-3.8-flash` 백업, function calling (`propose_code`, `suggest_notebook_edit`, `ask_user`) |
-| Code 실행 | **Pyodide** v314.0.8 (브라우저 안의 Python 3.14, pandas, matplotlib) |
+| Code 실행 | **Pyodide** v314.0.8 (브라우저 안의 Python 3.14, pandas, matplotlib, scipy) |
 | 저장 | 브라우저 `localStorage` (노트, 히스토리, Coco 첫 인사 cache) |
 | Analytics | **Google Apps Script** web app + **Google Sheets** (방문, 가입, 이벤트, XyZ dashboard) |
 | Hosting | Netlify (GitHub 연동 자동 배포, `dev` branch = preview) |
@@ -128,6 +128,7 @@
 ├── js/
 │   ├── copilab.js             # landing: 방문/가입을 Google Sheet에 기록
 │   ├── notebook.js            # notebook: 파일 보기, 노트 편집, Coco 채팅, 카드, Pyodide
+│   ├── protein-preview.js     # Protein Discovery preview (coming soon): 미리 써 둔 예시 + Notify me
 │   ├── track.js               # 이벤트 로그 + A/B 그룹 (Google Sheet "events" 탭)
 │   └── templatemo-633-celadon-script.js
 ├── img/                       # Coco 캐릭터 이미지, logo
@@ -203,8 +204,12 @@ npm run dev                   # = npx netlify dev
 | # | 질문 | Coco가 하는 일 |
 |---|---|---|
 | 1 | *How do I decide if a sample is positive?* | CDC protocol의 판정 규칙을 출처와 함께 설명하고, **BU 규칙(N1 또는 N2 Ct < 40)과 CDC 규칙(모든 target 양성)의 차이**를 짚어 줍니다. |
-| 2 | *Compare Ct values between symptomatic and asymptomatic people and plot them.* | pandas + matplotlib box plot **code card**를 제안 → **Approve & run** → 브라우저에서 실제 CSV로 실행. (결과: N1 중앙값 증상 있음 24.5 vs 없음 29.7) |
+| 2 | *Compare Ct values between symptomatic and asymptomatic people. Is the difference significant?* | box plot + **Mann-Whitney U test** (scipy) **code card**를 제안 → **Approve & run** → 브라우저에서 실제 CSV로 실행 → p-value를 쉬운 말로 설명. (결과: N1 중앙값 증상 있음 24.5 vs 없음 29.7, p = 8.0e-15; N2 24.4 vs 29.9, p = 5.7e-15) |
 | 3 | *Add a results summary to my notebook.* | 실제 숫자로 쓴 요약을 **점선 lavender 제안 박스**로 보여 줌 → **Accept / Edit first / Reject**. Accept하면 "Added by Coco · approved by …" 라벨과 함께 노트에 들어갑니다. |
+
+**후속 질문 예시**: *How well do N1 and N2 agree?* (scatter + Pearson/Spearman + linregress), *Does Ct differ by age group?* (age 그룹별 box plot + Kruskal-Wallis).
+
+**Protein Discovery preview (coming soon)**: Coco panel의 4번째 버튼 🔒 또는 왼쪽 icon bar의 잠긴 아이콘. 미리 써 둔 예시입니다 (Gemini 호출 없음). Spike RBD **illustration**(예측 구조 아님) + N501Y 설명 + [RCSB 6M0J](https://www.rcsb.org/structure/6M0J) 링크 + "Notify me" (tab_final에 `request = protein`으로 저장).
 
 **그 외 기능**
 - 노트(Notes 탭)는 직접 자유롭게 편집할 수 있고 `localStorage`에 자동 저장됩니다.
@@ -252,7 +257,7 @@ Model 이름은 `netlify/functions/coco/coco.mjs` 맨 위 `MODELS` 상수에서 
 **기록되는 데이터**
 - `visitors`: 방문 1회 = 1행 (6글자 쿠키 ID, 기기, `?utm=` 채널)
 - `tab_final`: early access 가입 (email, 의견)
-- `events`: `landing_view`, `notebook_open`, `coco_chat`(데모 버튼 번호 또는 `typed`), `code_approved`, `notebook_accepted`, `file_open`, `tab_switch`, `time_on_page`, `cta_click` + A/B 그룹(`greet` / `quiet`)
+- `events`: `landing_view`, `notebook_open`, `coco_chat`(데모 버튼 번호 또는 `typed`), `code_approved`, `notebook_accepted`, `file_open`, `tab_switch`, `time_on_page`, `cta_click`, `protein_preview`(`chip` / `sidebar`), `protein_notify` + A/B 그룹(`greet` / `quiet`)
 - 사용자가 **입력한 질문 내용은 절대 기록하지 않습니다.**
 
 ---
@@ -306,7 +311,7 @@ XyZ 형식: **"At least X% of Y will Z."** 두 가설 모두 one-sample proporti
 ## 11. Limitations
 
 - **데모 실험 1개만** 동작합니다 (SARS-CoV-2 RT-qPCR). 파일 업로드는 아직 없습니다 ("coming soon").
-- **R code는 실행되지 않습니다** (Python만 Pyodide로 실행). Protein Discovery(구조 예측)는 컨셉 화면입니다.
+- **R code는 실행되지 않습니다** (Python만 Pyodide로 실행). Protein Discovery(구조 예측)는 아직 없고, 미리 써 둔 preview만 있습니다.
 - Gemini **free tier**라서 가끔 느리거나(10초 이상) quota가 찰 수 있습니다. 이때 데모 질문 3개는 saved answer로, 직접 입력한 질문은 "Coco is resting" 안내로 처리됩니다.
 - 방문자당 **하루 10회**까지 live Coco를 사용할 수 있습니다 (`?presenter`로 해제).
 - 사용자 계정이 없고 노트는 **각 브라우저의 localStorage**에만 저장됩니다 (다른 기기와 공유 안 됨).

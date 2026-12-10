@@ -395,3 +395,55 @@ body.resizing { cursor: col-resize; user-select: none; }
 
 /* A/B "quiet" group: a plain hint instead of Coco's greeting */
 .cp-empty { margin: auto 0; padding: 18px 8px; text-align: center; color: var(--ink-2); font-size: 13px; }
+
+/* ---------- Protein Discovery preview (coming soon; js/protein-preview.js) ---------- */
+.ib-locked { position: relative; }
+.ib-lock { position: absolute; right: 2px; bottom: 1px; font-size: 10px; line-height: 1; }
+.ib-tip {
+    position: absolute; left: 50px; top: 50%; transform: translateY(-50%);
+    background: var(--ink); color: #fff; font-size: 12px; line-height: 1.3; text-align: left;
+    padding: 6px 10px; border-radius: 8px; white-space: nowrap; z-index: 20;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.ib-tip small { opacity: .75; }
+.ib-locked:hover .ib-tip, .ib-locked:focus-visible .ib-tip { opacity: 1; }
+@media (max-width: 720px) { .ib-tip { display: none; } }
+
+.cp-chips button.cp-chip-locked { border-style: dashed; background: color-mix(in srgb, var(--lavender) 8%, white); }
+.cp-chip-locked small { display: block; font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+.msg .pp-open { margin-top: 8px; }
+
+.pp-box { width: min(900px, 100%); }
+.pp-banner {
+    margin: 0 0 14px; padding: 9px 12px; border-radius: 10px; font-size: 13.5px;
+    background: var(--lavender-200); color: var(--ink);
+}
+.pp-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 720px) { .pp-grid { grid-template-columns: 1fr; } }
+.pp-fig { margin: 0; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--mint) 6%, white); }
+.pp-fig svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.pp-fig figcaption { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.pp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.pp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pp-legend i { width: 14px; height: 8px; border-radius: 99px; }
+.pp-legend .lg-helix { background: var(--mint-600); }
+.pp-legend .lg-sheet { background: var(--lavender-200); box-shadow: inset 0 0 0 1.5px var(--lavender); }
+.pp-legend .lg-loop { height: 3px; background: var(--indigo); }
+.pp-legend .lg-mut { width: 9px; height: 9px; background: var(--pink); }
+.pp-legend .lg-ace { background: color-mix(in srgb, var(--ink) 32%, white); }
+.pp-text h3 { margin: 0 0 8px; font-size: 17px; }
+.pp-text p { font-size: 14px; line-height: 1.55; margin: 0 0 10px; }
+.pp-links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pp-links a { text-decoration: none; }
+.pp-small { font-size: 12px; color: var(--ink-2); }
+.pp-notify { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.pp-notify label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.pp-row { display: flex; gap: 8px; }
+.pp-row input {
+    flex: 1; min-width: 0; font: inherit; font-size: 14px;
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 10px; padding: 8px 10px;
+}
+.pp-msg { font-size: 12.5px; margin: 6px 0 0; min-height: 1em; color: var(--ink-2); }
+.pp-msg.ok { color: var(--mint-600); }
+.pp-msg.bad { color: #b42357; }

@@ -341,7 +341,7 @@
     /* ---------- Coco panel (step 2: plain text answers from /api/coco) ---------- */
     var DEMO_QUESTIONS = [
         "How do I decide if a sample is positive?",
-        "Compare Ct values between symptomatic and asymptomatic people and plot them.",
+        "Compare Ct values between symptomatic and asymptomatic people. Is the difference significant?",
         "Add a results summary to my notebook."
     ];
     var log = $("cp-log");
@@ -410,6 +410,7 @@
     function ask(q, sendText, kind) {
         if (busy || !q) return;
         T("coco_chat", kind || "other");
+        if (location.protocol !== "file:") loadPython().catch(function () { });   /* warm up Python + scipy while Coco thinks */
         var hint = log.querySelector(".cp-empty");
         if (hint) hint.remove();
         addMsg("me", q);
@@ -468,7 +469,16 @@
     /* show one answer from Coco: text + source chips + cards */
     function showReply(data, q) {
         var actions = Array.isArray(data.actions) ? data.actions : [];
-        if (data.text) addSources(addMsg("coco", data.text), data.sources);
+        if (data.text) {
+            var m = addMsg("coco", data.text);
+            addSources(m, data.sources);
+            /* Coco points to the Protein Discovery preview for structure questions: add a button to open it */
+            if (/protein discovery/i.test(data.text)) {
+                var pb = btn("🔒 Open the Protein Discovery preview", "c-btn", function () { openProtein("chip"); });
+                pb.classList.add("pp-open");
+                m.appendChild(pb);
+            }
+        }
         /* cards; each returns a short text so Coco remembers what it suggested */
         var memory = data.text || "";
         actions.forEach(function (a) { memory += "\n" + showAction(a, q); });
@@ -507,33 +517,43 @@
         try { localStorage.setItem(COUNT_KEY, JSON.stringify(u)); } catch (e) { }
     }
 
+    /* Q2: box plots + Mann-Whitney U test (scipy). Its output on bu_ct_values.csv is in SAVED_Q2 below. */
     var SAVED_CODE = [
         "import pandas as pd",
         "import matplotlib.pyplot as plt",
+        "from scipy.stats import mannwhitneyu",
         "",
-        "# Load the BU data",
+        "# Load the data. \"ND\" (not detected) becomes an empty value",
         "df = pd.read_csv(\"bu_ct_values.csv\")",
-        "",
-        "# \"ND\" means not detected: turn it into an empty value",
         "for col in [\"N1\", \"N2\"]:",
         "    df[col] = pd.to_numeric(df[col], errors=\"coerce\")",
+        "df = df[df[\"symptoms\"].isin([\"yes\", \"no\"])]   # symptom status known",
         "",
-        "# Keep people whose symptom status is known",
-        "df = df[df[\"symptoms\"].isin([\"yes\", \"no\"])]",
-        "",
-        "# Median Ct per group (lower Ct = more virus)",
-        "print(df.groupby(\"symptoms\")[[\"N1\", \"N2\"]].median().round(1))",
-        "",
-        "# Box plots: N1 and N2 side by side",
         "fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharey=True)",
         "for ax, col in zip(axes, [\"N1\", \"N2\"]):",
-        "    df.boxplot(column=col, by=\"symptoms\", ax=ax, grid=False)",
-        "    ax.set_title(col + \" Ct\")",
-        "    ax.set_xlabel(\"Symptoms\")",
+        "    yes = df.loc[df[\"symptoms\"] == \"yes\", col].dropna()",
+        "    no = df.loc[df[\"symptoms\"] == \"no\", col].dropna()",
+        "    # Mann-Whitney U: do the two groups' Ct values differ?",
+        "    u, p = mannwhitneyu(yes, no, alternative=\"two-sided\")",
+        "    print(f\"{col}: median {yes.median():.1f} (symptoms, n={len(yes)}) \"",
+        "          f\"vs {no.median():.1f} (no symptoms, n={len(no)}), U={u:.0f}, p={p:.1e}\")",
+        "    ax.boxplot([yes, no], tick_labels=[\"Symptoms\", \"No symptoms\"])",
+        "    ax.set_title(f\"{col} Ct (p = {p:.1e})\")",
         "axes[0].set_ylabel(\"Ct value (lower = more virus)\")",
         "fig.suptitle(\"Ct values: with vs without symptoms\")",
         "plt.tight_layout()"
     ].join("\n");
+
+    /* Q2's saved text. The numbers are the real output of SAVED_CODE on data/bu_ct_values.csv
+       (pandas 3 + scipy 1.18; rerun the code if the CSV ever changes):
+         N1: median 24.5 (symptoms, n=1234) vs 29.7 (no symptoms, n=320), U=141878, p=8.0e-15
+         N2: median 24.4 (symptoms, n=1212) vs 29.9 (no symptoms, n=293), U=125410, p=5.7e-15 */
+    var SAVED_Q2 =
+        "This code draws box plots and runs a **Mann-Whitney U test** for N1 and N2. I used this test because Ct values are not bell-shaped, and it compares the two groups by rank. Click **Approve & run** to check it yourself.\n" +
+        "What it gives on bu_ct_values.csv:\n" +
+        "- **N1:** median Ct **24.5** with symptoms (1,234 people) vs **29.7** without (320), p = 8.0e-15\n" +
+        "- **N2:** median Ct **24.4** (1,212) vs **29.9** (293), p = 5.7e-15\n" +
+        "**What the p-value means:** if the two groups really had the same Ct values, a gap this big would almost never happen by luck (about 1 in 100 trillion). So yes, the difference is **significant** (p < 0.05). People with symptoms had about 5 cycles lower Ct, which means much more virus (each cycle is roughly 2x).";
 
     function median(xs) {
         var a = xs.slice().sort(function (x, y) { return x - y; });
@@ -573,9 +593,9 @@
             actions: []
         };
         if (i === 1) return {
-            text: "This code compares N1 and N2 Ct values for people with and without symptoms, and draws box plots. Click **Approve & run** to run it in your browser.",
+            text: SAVED_Q2,
             sources: [{ file: "data", section: "" }],
-            actions: [{ type: "code", language: "python", code: SAVED_CODE, explanation: "Median Ct per group, plus box plots of N1 and N2 for people with vs without symptoms.", files_used: ["bu_ct_values.csv"] }]
+            actions: [{ type: "code", language: "python", code: SAVED_CODE, explanation: "Box plots of N1 and N2 Ct for people with vs without symptoms, plus a Mann-Whitney U test (scipy) for each target.", files_used: ["bu_ct_values.csv"] }]
         };
         if (i === 2 && loaded.data) return {
             text: "I wrote a results summary from the data. It's waiting in your notebook: accept, edit or reject it.",
@@ -683,7 +703,7 @@
         }).then(function () {
             return window.loadPyodide({ indexURL: PYODIDE_URL });
         }).then(function (py) {
-            return py.loadPackage(["pandas", "matplotlib"]).then(function () { return load("data"); }).then(function (csv) {
+            return py.loadPackage(["pandas", "matplotlib", "scipy"]).then(function () { return load("data"); }).then(function (csv) {
                 py.FS.writeFile("bu_ct_values.csv", csv);   /* the student's data, inside the browser only */
                 return py;
             });
@@ -1048,6 +1068,20 @@
         b.addEventListener("click", function () { ask(q, null, "demo" + (i + 1)); });
         $("cp-chips").appendChild(b);
     });
+    /* 4th chip: the pre-written Protein Discovery preview (js/protein-preview.js, no Gemini call) */
+    function openProtein(detail) {
+        if (window.CopilabProtein) window.CopilabProtein.open(detail);
+    }
+    (function () {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cp-chip-locked";
+        b.innerHTML = "🔒 Preview: Why did the Alpha variant spread faster?<small>Protein Discovery · coming soon</small>";
+        b.addEventListener("click", function () { openProtein("chip"); });
+        $("cp-chips").appendChild(b);
+    })();
+    $("ib-protein").addEventListener("click", function () { openProtein("sidebar"); });
+
     $("cp-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var q = $("cp-q").value.trim();
@@ -1058,6 +1092,12 @@
 
     /* ---------- start ---------- */
     speakFirst(askFromLink);
+    /* presenter mode: load Python (pandas, matplotlib, scipy) right away so the live demo never waits */
+    try {
+        if (localStorage.getItem(PRESENTER_KEY) === "1" && location.protocol !== "file:") {
+            setTimeout(function () { loadPython().catch(function () { }); }, 1500);
+        }
+    } catch (e) { }
     renderFileLists();
     openFile("data");     /* pre-load the data so the Data tab is ready... */
     showTab("notes");     /* ...but open on the Notes tab */
